@@ -2,375 +2,301 @@
 
 ## Purpose
 
-This document defines the technical architecture for a scene-based analysis pipeline that transforms a screenplay into:
+This document defines the technical architecture for a forensic building damage analysis pipeline that transforms the *Die Hard* screenplay and visual evidence into a comprehensive professional report.
 
-- **Scene Markdown** (normalized, readable)
-- **Scene summaries** (`summary.json`) with:
-  - plot summary
-  - confidence-bounded *damage* signals derived from text
-  - explicit *vision requests* (what to verify visually)
-- **Rollups** (`script_index.json`, optional reports) for navigation and downstream use
-
-The design goal is a pipeline that is:
-
-- **Deterministic where it should be** (scene splitting, hashing, file layout)
-- **Evidence-aware where it must be** (LLM outputs bounded to scene text, traceability preserved)
-- **Scalable and idempotent** (per-scene caching, parallelism, retries)
-- **Extensible** (vision pass, additional expert agents, different scripts)
+The system uses **AWS Strands** multi-agent architecture with 5 specialist agents coordinated by an orchestrator, all grounded in the **1988 Uniform Building Code (UBC)**.
 
 ---
 
 ## System Overview
 
-### Inputs
-- `raw_files/<script_name>.txt` (plain text screenplay)
-
-### Outputs
-- `processed_files/<script_name>/scenes/<scene_id>/scene.md`
-- `processed_files/<script_name>/scenes/<scene_id>/summary.json`
-- Optional: `processed_files/<script_name>/scenes/<scene_id>/vision.json`
-- `processed_files/<script_name>/script_index.json`
-- `processed_files/<script_name>/scenes.jsonl` (intermediate, useful for debugging)
-
----
-
-## AWS Reference Architecture
-
-### Recommended “production-ready” path
-- **S3**: storage for inputs and artifacts
-- **Step Functions**: orchestration and fan-out/fan-in
-- **Lambda**: deterministic transforms + S3 I/O + schema validation
-- **AWS Strands Agents**: structured reasoning and generation (summaries/signals)
-
-This keeps each component doing what it’s best at:
-- Step Functions = orchestration, retries, concurrency control
-- Lambda = deterministic parsing/formatting, idempotency, safe writes
-- Strands = bounded reasoning, structured JSON output
-
-### “Local-first” development path (optional)
-For fast iteration, run the same stages locally (or in a single container):
-- Split scenes → loop over scenes → call Strands → write artifacts
-Then later swap the driver with Step Functions/Lambda.
-
----
-
-## Data Flow
-
-### Stage 0 — Ingest
-1. Script uploaded to `s3://<bucket>/raw_files/die-hard-script.txt`
-2. S3 event triggers Step Functions state machine
-
-### Stage 1 — Scene Splitter (deterministic)
-**Component:** Lambda (`split_scenes_handler`)  
-**Responsibility:** parse the script into scene units.
-
-**Outputs:**
-- `processed_files/<script>/scenes.jsonl`
-- `processed_files/<script>/script_index.json` (initial index with scene metadata)
-
-**Notes:**
-- Prefer rules/regex over LLM for splitting whenever headings are clearly demarcated.
-- Record `start_char` and `end_char` offsets for traceability.
-
-### Stage 2 — Per-scene processing (parallel map)
-**Component:** Step Functions `Map` state with controlled concurrency
-
-For each scene:
-
-#### 2a — Markdown normalization
-**Component:** Lambda (`format_scene_md_handler`) or a Strands tool  
-**Responsibility:** normalize raw scene text to a consistent Markdown template.
-
-**Output:**
-- `scenes/<scene_id>/scene.md`
-
-#### 2b — Summary + signals (LLM)
-**Component:** Strands Agent (`SceneSummaryAgent`)  
-**Responsibility:** produce `summary.json` conforming to a strict schema.
-
-**Output:**
-- `scenes/<scene_id>/summary.json`
-
-#### 2c — Write + validate
-**Component:** Lambda (`write_scene_artifacts_handler`)  
-**Responsibility:**
-- validate JSON schema
-- persist artifacts
-- update rollup metadata (optional incremental update)
-
-### Stage 3 — Rollup and final index
-**Component:** Lambda (`build_rollup_handler`)  
-**Responsibility:** compile final `script_index.json` with:
-- scene list
-- pointers to artifacts
-- basic stats (counts, flagged scenes, etc.)
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         NAKATOMI PLAZA FORENSIC PIPELINE                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────────────────────┐  │
+│  │  Screenplay  │    │  Video/      │    │  1988 UBC PDF                │  │
+│  │  (109 scenes)│    │  Stills      │    │  (951 pages)                 │  │
+│  └──────┬───────┘    └──────┬───────┘    └──────────────┬───────────────┘  │
+│         │                   │                           │                   │
+│         ▼                   ▼                           ▼                   │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                         TOOLS LAYER                                   │  │
+│  │  ┌────────────────────┐    ┌────────────────────────────────────┐    │  │
+│  │  │  Evidence Tools    │    │  Building Code Tools               │    │  │
+│  │  │  • list_scenes     │    │  • search_building_code            │    │  │
+│  │  │  • get_scene       │    │  • get_code_section                │    │  │
+│  │  │  • search_damage   │    │  • get_high_rise_requirements      │    │  │
+│  │  │  • get_vision      │    │  • list_code_chapters              │    │  │
+│  │  │  • get_category    │    │  • get_occupancy_requirements      │    │  │
+│  │  │  • get_timeline    │    │                                    │    │  │
+│  │  └────────────────────┘    └────────────────────────────────────┘    │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│                                      │                                      │
+│                                      ▼                                      │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                      SPECIALIST AGENTS (Claude Sonnet 4.5)           │  │
+│  │                                                                       │  │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                │  │
+│  │  │ Fire Safety  │  │  Structural  │  │   Envelope   │                │  │
+│  │  │    Agent     │  │    Agent     │  │    Agent     │                │  │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘                │  │
+│  │  ┌──────────────┐  ┌──────────────┐                                  │  │
+│  │  │  MEP Systems │  │    Egress    │                                  │  │
+│  │  │    Agent     │  │    Agent     │                                  │  │
+│  │  └──────────────┘  └──────────────┘                                  │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│                                      │                                      │
+│                                      ▼                                      │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                    ORCHESTRATOR AGENT (Claude Opus 4.5)              │  │
+│  │                                                                       │  │
+│  │  • Dispatches to all 5 specialists                                   │  │
+│  │  • Collects individual reports                                       │  │
+│  │  • Synthesizes cross-cutting analysis                                │  │
+│  │  • Produces final forensic report (15-25 pages)                      │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+│                                      │                                      │
+│                                      ▼                                      │
+│  ┌──────────────────────────────────────────────────────────────────────┐  │
+│  │                         FINAL OUTPUT                                  │  │
+│  │  reports/nakatomi_forensic_report_YYYYMMDD_HHMMSS.md                 │  │
+│  └──────────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
-## Artifact and File Layout
+## Project Structure
 
-processed_files/
-die-hard-script/
-script_index.json
-scenes.jsonl
-scenes/
-S0001/
-scene.md
-summary.json
-vision.json # optional, created only when needed
-S0002/
-...
-
-
-### Naming and stability
-- `scene_id` is stable (e.g., `S0001`) based on script order
-- A `scene_hash` is computed from normalized `raw_text` for caching/idempotency
+```
+die_hard_analysis/
+├── src/diehard_pipeline/
+│   ├── agents/                    # Multi-agent system
+│   │   ├── fire_safety_agent.py   # Fire & Life Safety specialist
+│   │   ├── structural_agent.py    # Structural Engineering specialist
+│   │   ├── envelope_agent.py      # Building Envelope specialist
+│   │   ├── mep_agent.py           # MEP Systems specialist
+│   │   ├── egress_agent.py        # Egress & Life Safety specialist
+│   │   ├── orchestrator_agent.py  # Coordinates specialists + synthesis
+│   │   └── scene_summary_agent.py # Scene-level analysis (preprocessing)
+│   │
+│   ├── tools/                     # Strands @tool functions
+│   │   ├── building_code_tools.py # 5 tools for 1988 UBC access
+│   │   └── evidence_tools.py      # 6 tools for scene/evidence access
+│   │
+│   └── config.py                  # AWS/model configuration
+│
+├── data/
+│   ├── die-hard-script.txt        # Original screenplay
+│   ├── building_code/             # 1988 UBC extracted data
+│   │   ├── code_sections.json     # Searchable code sections
+│   │   └── chapters.json          # Chapter index
+│   └── scenes/                    # 109 analyzed scenes
+│       └── S0001/
+│           ├── scene.md
+│           └── summary.json
+│
+├── scripts/
+│   ├── run_full_analysis.py       # Main pipeline entry point
+│   ├── test_orchestrator.py       # Orchestrator test
+│   └── test_all_agents.py         # All agents test
+│
+└── reports/                       # Generated forensic reports
+```
 
 ---
 
-## Core Schemas
+## Multi-Agent Architecture
 
-### 1) Scene record (in `scenes.jsonl`)
-Each line is one scene.
+### Specialist Agents (Claude Sonnet 4.5)
 
-```json
-{
-  "scene_id": "S0012",
-  "heading": "INT. NAKATOMI PLAZA - LOBBY - NIGHT",
-  "location_type": "INT",
-  "location": "NAKATOMI PLAZA - LOBBY",
-  "time": "NIGHT",
-  "start_char": 48231,
-  "end_char": 53102,
-  "raw_text": "..."
+Each specialist agent is a domain expert with access to all 11 tools (6 evidence + 5 building code):
+
+| Agent | Domain | Key Focus Areas | Primary UBC Sections |
+|-------|--------|-----------------|---------------------|
+| **Fire Safety** | Fire & Life Safety Engineer | Sprinklers, smoke control, alarms, fire-rated assemblies | Section 1807, Chapters 38, 43 |
+| **Structural** | Licensed Structural Engineer | Columns, beams, connections, blast/seismic damage | Chapters 23-27, Section 2312 |
+| **Envelope** | Facade/Glazing Consultant | Curtain wall, glass failures, weatherproofing | Chapters 34, 52, 54 |
+| **MEP** | MEP Systems Engineer | HVAC, electrical, plumbing, elevators, emergency power | Section 1807(d-i), Chapter 51 |
+| **Egress** | Code Compliance Consultant | Exit access, stairways, evacuation, signage | Chapter 33, Section 1807(j) |
+
+### Orchestrator Agent (Claude Opus 4.5)
+
+The orchestrator uses Claude Opus for superior synthesis and reasoning:
+
+- **Temperature**: 0.4 (balanced creativity for synthesis)
+- **Max Tokens**: 16,384 (comprehensive final report)
+- **Role**: Lead Forensic Engineer coordinating all specialists
+
+### Agent Execution Flow
+
+```
+run_full_analysis()
+    │
+    ├── Phase 1: Run Specialist Agents (Sequential)
+    │   ├── run_fire_safety_analysis()     → FireSafetyReport
+    │   ├── run_structural_analysis()       → StructuralReport
+    │   ├── run_envelope_analysis()         → EnvelopeReport
+    │   ├── run_mep_analysis()              → MEPReport
+    │   └── run_egress_analysis()           → EgressReport
+    │
+    └── Phase 2: Orchestrator Synthesis
+        └── synthesize_final_report()       → Final Markdown Report
+```
+
+---
+
+## Tools Layer
+
+### Building Code Tools (5 tools)
+
+Access to the 1988 Uniform Building Code (951 pages extracted):
+
+| Tool | Purpose |
+|------|---------|
+| `search_building_code(query, max_results)` | Semantic search across all code sections |
+| `get_code_section(section_number)` | Retrieve specific section by number |
+| `get_high_rise_requirements()` | Section 1807 high-rise requirements |
+| `list_code_chapters()` | List all UBC chapters |
+| `get_occupancy_requirements(occupancy_type)` | Requirements by occupancy classification |
+
+### Evidence Tools (6 tools)
+
+Access to screenplay analysis and vision data:
+
+| Tool | Purpose |
+|------|---------|
+| `list_analyzed_scenes()` | Overview of all 109 scenes with damage levels |
+| `get_scene_summary(scene_id)` | Full summary.json for a specific scene |
+| `search_scenes_for_damage(query)` | Search for damage across all scenes |
+| `get_vision_analysis(scene_id)` | Computer vision analysis (4 scenes available) |
+| `get_damage_evidence_by_category(category)` | Evidence by category (fire, structural, etc.) |
+| `get_incident_timeline()` | Chronological timeline of events |
+
+---
+
+## Data Pipeline
+
+### Stage 0 — Preprocessing (Complete)
+
+1. **Screenplay Parsing**: 109 scenes extracted with headings, locations, timestamps
+2. **Scene Summaries**: Each scene has `summary.json` with damage signals and evidence
+3. **Building Code Extraction**: 951 pages of 1988 UBC parsed into searchable JSON
+4. **Vision Analysis**: Key scenes analyzed with computer vision (4 scenes complete)
+
+### Stage 1 — Specialist Analysis
+
+Each specialist agent:
+1. Queries relevant scenes using evidence tools
+2. Retrieves applicable building code sections
+3. Cross-references evidence with code requirements
+4. Produces structured analysis with citations
+
+### Stage 2 — Orchestrator Synthesis
+
+The orchestrator:
+1. Collects all 5 specialist reports
+2. Identifies cross-cutting issues
+3. Synthesizes into cohesive narrative
+4. Produces final forensic report with:
+   - Executive summary
+   - Damage assessment by discipline
+   - Code compliance summary
+   - Prioritized recommendations
+
+---
+
+## Output Format
+
+### Final Forensic Report Structure
+
+```markdown
+# NAKATOMI PLAZA INCIDENT
+## Forensic Building Damage Assessment
+
+### 1. EXECUTIVE SUMMARY
+### 2. BUILDING DESCRIPTION
+### 3. INCIDENT OVERVIEW
+### 4. DAMAGE ASSESSMENT BY DISCIPLINE
+    4.1 Fire & Life Safety
+    4.2 Structural Systems
+    4.3 Building Envelope
+    4.4 MEP Systems
+    4.5 Means of Egress
+### 5. CROSS-CUTTING ANALYSIS
+### 6. DAMAGE QUANTIFICATION
+### 7. CODE COMPLIANCE SUMMARY
+### 8. CONCLUSIONS
+### 9. RECOMMENDATIONS
+### APPENDIX: SPECIALIST REPORTS
+```
+
+---
+
+## Configuration
+
+### AWS Settings (`src/diehard_pipeline/config.py`)
+
+```python
+AWS_REGION = "us-west-2"
+
+MODELS = {
+    "sonnet": "claude-sonnet-4-5-20250929",      # Specialists
+    "opus": "claude-opus-4-5-20251101-v1:0",     # Orchestrator
 }
+```
 
+### Model Parameters
 
-### 2) summary.json (per scene)
-
-Intent: summarize plot and produce structured signals without overclaiming.
-
-Minimum fields:
-{
-  "scene_id": "S0012",
-  "heading": "INT. ... - NIGHT",
-  "plot_summary": {
-    "logline": "...",
-    "beats": ["...", "..."],
-    "characters_present": ["..."],
-    "state_change": {
-      "goal_before": "...",
-      "goal_after": "...",
-      "stakes_change": "..."
-    }
-  },
-  "vision": {
-    "needs_vision": true,
-    "priority": "high",
-    "why": ["..."],
-    "look_for": [
-      {"target": "...", "details": "..."}
-    ]
-  },
-  "structural_damage": {
-    "overall_level": "moderate",
-    "confidence": 0.62,
-    "categories": {
-      "fire_smoke": {"level": "low", "notes": "..."},
-      "explosion_blast": {"level": "moderate", "notes": "..."},
-      "ballistic_damage": {"level": "high", "notes": "..."},
-      "egress_blocked": {"level": "moderate", "notes": "..."},
-      "water_damage": {"level": "none", "notes": "..."}
-    },
-    "estimated_impact": {
-      "areas_affected": ["..."],
-      "immediate_hazards": ["..."],
-      "follow_on_risks": ["..."]
-    },
-    "evidence": ["Short evidence lines tied to the scene text"]
-  },
-  "traceability": {
-    "source": "die-hard-script.txt",
-    "char_range": [48231, 53102],
-    "scene_hash": "<sha256>",
-    "key_quotes": [
-      {"text": "short quote", "reason": "supports claim"}
-    ]
-  }
-}
-
-### 3) script_index.json
-
-Intent: navigable index and rollup.
-{
-  "script_name": "die-hard-script",
-  "source": "raw_files/die-hard-script.txt",
-  "generated_at": "2025-12-29T00:00:00Z",
-  "scene_count": 123,
-  "scenes": [
-    {
-      "scene_id": "S0001",
-      "heading": "...",
-      "scene_hash": "...",
-      "paths": {
-        "scene_md": "scenes/S0001/scene.md",
-        "summary_json": "scenes/S0001/summary.json",
-        "vision_json": "scenes/S0001/vision.json"
-      },
-      "flags": {
-        "needs_vision": true,
-        "damage_level": "moderate"
-      }
-    }
-  ],
-  "stats": {
-    "needs_vision_count": 27,
-    "damage_levels": {
-      "none": 14,
-      "low": 51,
-      "moderate": 38,
-      "high": 16,
-      "severe": 4
-    }
-  }
-}
+| Agent Type | Model | Temperature | Max Tokens |
+|------------|-------|-------------|------------|
+| Specialists | Sonnet 4.5 | 0.2 | 8,192 |
+| Orchestrator | Opus 4.5 | 0.4 | 16,384 |
 
+---
 
+## Running the Pipeline
 
-Agent Design (AWS Strands)
-Agent: SceneSummaryAgent
+### Full Analysis
 
-Input: scene JSON (scene_id, heading, raw_text, traceability info)
-Output: summary.json (must validate schema)
+```powershell
+python scripts/run_full_analysis.py
+```
 
-Rules:
+This runs all 5 specialists + orchestrator synthesis (~10-20 minutes).
 
-Must not invent physical details not supported by the script
+### Quick Synthesis (Development)
 
-Must express uncertainty and use bounded classifications
+```powershell
+python scripts/test_orchestrator.py --quick
+```
 
-Must flag needs_vision=true when physical severity depends on what’s shown on screen
+Skips specialist agents, synthesizes directly from evidence.
 
-Must include evidence lines and optional short quotes
+### Test Individual Agents
 
-Optional specialist agents (future)
+```powershell
+python scripts/test_all_agents.py
+```
 
-StructuralAgent: improves damage classification and hazard reasoning
+---
 
-MEPAgent: focuses on life-safety systems, smoke/water/electrical impacts
+## Design Principles
 
-LiabilityAgent: proximate cause and negligence signals
+1. **Evidence-Grounded**: All claims must cite scene evidence or code sections
+2. **Specialist Expertise**: Each agent has a focused domain with specific code knowledge
+3. **Traceability**: Source offsets, scene IDs, and code citations preserved throughout
+4. **Professional Output**: Reports suitable for engineering peer review
+5. **Idempotent Processing**: Scene hashes enable caching and incremental updates
 
-ContinuityAgent: ensures scene consistency across script and visuals
+---
 
-These can be run as:
+## Future Extensions
 
-sequential subcalls per scene, or
-
-only on scenes with damage_level >= moderate or needs_vision=true
-
-Vision Extension (Optional Stage)
-Trigger
-
-Run vision processing only when:
-
-summary.json.vision.needs_vision == true, or
-
-available attachments indicate visual artifacts exist (stills, PDFs, storyboards)
-
-Approach
-
-Extract short clips or keyframes externally (future step)
-
-Ask a vision model bounded questions specified in summary.json.vision.look_for
-
-Persist findings in vision.json
-
-Optionally patch summary.json with a vision_findings_ref
-
-Orchestration Details
-Idempotency / caching
-
-Compute scene_hash = sha256(normalized_raw_text)
-
-If summary.json.traceability.scene_hash matches and files exist → skip LLM calls
-
-Step Functions Map can skip work based on a lightweight “already processed?” check
-
-Concurrency controls
-
-Use Step Functions Map maxConcurrency to cap parallel scene processing
-
-Enables predictable cost ceilings
-
-Retries and failure isolation
-
-Per-scene retries on transient model errors
-
-Dead-letter path for scenes that repeatedly fail validation
-
-Continue processing other scenes even if one scene fails
-
-Observability
-
-Minimum:
-
-CloudWatch logs for each Lambda step
-
-Persist per-run metadata in script_index.json (generated_at, counts)
-
-Nice-to-have:
-
-Per-scene processing durations
-
-Model used per scene
-
-Cost estimates per stage
-
-Security and Data Handling
-
-Inputs and outputs are non-sensitive (public screenplay content), but still:
-
-use least-privilege IAM roles for S3 read/write
-
-restrict model invocation permissions to required endpoints only
-
-All artifacts should include provenance to support auditing and critique.
-
-Implementation Checklist
-
-Implement deterministic split_scenes_handler
-
-Define JSON schemas (validate summaries before writing)
-
-Implement format_scene_md_handler
-
-Implement Strands SceneSummaryAgent with strict schema output
-
-Add Step Functions state machine with Map fan-out
-
-Add caching via scene_hash
-
-Generate script_index.json rollup
-
-What “Done” Looks Like
-
-Given a raw script file, the pipeline produces:
-
-scenes split deterministically
-
-per-scene Markdown
-
-per-scene summary.json with:
-
-plot summary
-
-bounded damage estimate + confidence
-
-explicit vision requests
-
-traceability to source offsets
-
-a rollup index that supports navigation and filtering
-
-This architecture prioritizes disciplined outputs over one-shot prose, enabling credible scene-by-scene analysis suitable for professional critique and social presentation.
+- **Additional Vision Analysis**: Expand from 4 to all 109 scenes
+- **PDF Report Generation**: Export to formatted PDF with figures
+- **Web Interface**: Interactive damage map and report viewer
+- **Cost Estimation**: Integration with RSMeans or similar databases
+- **Comparative Analysis**: Apply to other building-disaster films

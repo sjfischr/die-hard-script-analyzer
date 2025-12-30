@@ -43,6 +43,16 @@ from .egress_agent import (
     EgressReport,
 )
 
+from .orchestrator_agent import (
+    create_orchestrator_agent,
+    run_full_analysis,
+    run_quick_synthesis,
+    run_specialist_agents,
+    synthesize_final_report,
+    SpecialistReport,
+    ForensicReport,
+)
+
 __all__ = [
     # Scene analysis
     "SceneSummaryAgent",
@@ -66,4 +76,12 @@ __all__ = [
     "create_egress_agent",
     "run_egress_analysis",
     "EgressReport",
+    # Orchestrator
+    "create_orchestrator_agent",
+    "run_full_analysis",
+    "run_quick_synthesis",
+    "run_specialist_agents",
+    "synthesize_final_report",
+    "SpecialistReport",
+    "ForensicReport",
 ]
