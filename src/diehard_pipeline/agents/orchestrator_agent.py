@@ -170,11 +170,64 @@ Prioritized list of recommended actions
 """
 
 
-def run_specialist_agents(verbose: bool = False) -> dict[str, SpecialistReport]:
-    """Run all specialist agents and collect their reports.
+def load_existing_reports(intermediate_dir: Path) -> dict[str, SpecialistReport]:
+    """Load existing specialist reports from intermediate directory.
+    
+    Args:
+        intermediate_dir: Path to intermediate reports directory
+        
+    Returns:
+        Dictionary of successfully loaded reports
+    """
+    reports = {}
+    
+    # Mapping from filename prefix to specialty name
+    filename_to_specialty = {
+        "fire_and_life_safety": "Fire & Life Safety",
+        "structural_engineering": "Structural Engineering", 
+        "building_envelope": "Building Envelope",
+        "mep_systems": "MEP Systems",
+        "egress_and_life_safety": "Egress & Life Safety",
+    }
+    
+    if not intermediate_dir.exists():
+        return reports
+    
+    for report_file in intermediate_dir.glob("*_report.md"):
+        prefix = report_file.stem.replace("_report", "")
+        specialty = filename_to_specialty.get(prefix)
+        
+        if not specialty:
+            continue
+            
+        content = report_file.read_text(encoding="utf-8")
+        
+        # Check if it's a failure marker (small file with "FAILED" in it)
+        if len(content) < 500 and "FAILED" in content:
+            continue
+            
+        # Valid report found
+        reports[specialty] = SpecialistReport(
+            specialty=specialty,
+            agent_name=prefix + "_agent",
+            report_content=content,
+            generated_at=report_file.stat().st_mtime,
+            success=True,
+            duration_seconds=0,  # Unknown from file
+        )
+    
+    return reports
+
+
+def run_specialist_agents(
+    verbose: bool = False,
+    existing_reports: dict[str, SpecialistReport] | None = None,
+) -> dict[str, SpecialistReport]:
+    """Run specialist agents, skipping any with existing successful reports.
     
     Args:
         verbose: If True, print progress messages
+        existing_reports: Previously successful reports to skip
         
     Returns:
         Dictionary mapping specialty name to SpecialistReport
@@ -187,9 +240,18 @@ def run_specialist_agents(verbose: bool = False) -> dict[str, SpecialistReport]:
         ("Egress & Life Safety", "egress_agent", run_egress_analysis),
     ]
     
-    reports = {}
+    existing_reports = existing_reports or {}
+    reports = dict(existing_reports)  # Start with existing
     
     for specialty, agent_name, run_func in specialists:
+        # Skip if we already have a successful report
+        if specialty in existing_reports and existing_reports[specialty].success:
+            if verbose:
+                print(f"\n{'='*60}")
+                print(f"✓ {specialty} - SKIPPING (already completed)")
+                print("="*60)
+            continue
+        
         if verbose:
             print(f"\n{'='*60}")
             print(f"Running {specialty} Agent...")
@@ -337,7 +399,11 @@ The report should be thorough but readable - target 15-25 pages equivalent.
         return str(response)
 
 
-def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> str:
+def run_full_analysis(
+    verbose: bool = True,
+    output_path: Path | None = None,
+    resume_from: Path | str | None = None,
+) -> str:
     """Run the complete forensic analysis pipeline.
     
     This is the main entry point that:
@@ -345,24 +411,41 @@ def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> 
     2. Synthesizes their reports with the orchestrator
     3. Saves the final report
     
-    Intermediate results are saved to reports/intermediate/ to prevent
-    data loss if synthesis fails.
+    Supports resume mode to re-run only failed specialists.
     
     Args:
         verbose: If True, print progress messages
         output_path: Optional path to save the final report
+        resume_from: Path to intermediate directory from a previous run.
+            If provided, loads successful reports and only re-runs failures.
         
     Returns:
         Final forensic report as markdown string
     """
     start_time = datetime.now(timezone.utc)
-    timestamp = start_time.strftime('%Y%m%d_%H%M%S')
+    
+    # Handle resume mode
+    existing_reports = {}
+    if resume_from:
+        resume_dir = Path(resume_from)
+        if resume_dir.exists():
+            existing_reports = load_existing_reports(resume_dir)
+            if verbose:
+                print(f"Loaded {len(existing_reports)} existing reports from {resume_dir}")
+                for specialty in existing_reports:
+                    print(f"  ✓ {specialty}")
     
     # Set up intermediate output directory
-    if output_path:
-        intermediate_dir = Path(output_path).parent / "intermediate" / timestamp
+    if resume_from:
+        # Reuse the same intermediate directory when resuming
+        intermediate_dir = Path(resume_from)
+        timestamp = intermediate_dir.name
     else:
-        intermediate_dir = Path("reports") / "intermediate" / timestamp
+        timestamp = start_time.strftime('%Y%m%d_%H%M%S')
+        if output_path:
+            intermediate_dir = Path(output_path).parent / "intermediate" / timestamp
+        else:
+            intermediate_dir = Path("reports") / "intermediate" / timestamp
     intermediate_dir.mkdir(parents=True, exist_ok=True)
     
     if verbose:
@@ -370,18 +453,27 @@ def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> 
         print("NAKATOMI PLAZA FORENSIC BUILDING DAMAGE ASSESSMENT")
         print("="*70)
         print(f"Analysis started: {start_time.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        if resume_from:
+            print(f"RESUME MODE: Re-running failed specialists only")
         print(f"Intermediate saves: {intermediate_dir}")
         print()
     
-    # Phase 1: Run all specialist agents
+    # Phase 1: Run specialist agents (skipping existing successful ones)
     if verbose:
         print("PHASE 1: Running Specialist Analyses")
         print("-"*40)
     
-    specialist_reports = run_specialist_agents(verbose=verbose)
+    specialist_reports = run_specialist_agents(
+        verbose=verbose,
+        existing_reports=existing_reports,
+    )
     
-    # SAVE INTERMEDIATE: Each specialist report
+    # SAVE INTERMEDIATE: Each specialist report (only new ones)
     for specialty, report in specialist_reports.items():
+        # Skip saving if this was loaded from existing
+        if specialty in existing_reports:
+            continue
+            
         safe_name = specialty.lower().replace(" ", "_").replace("&", "and")
         report_path = intermediate_dir / f"{safe_name}_report.md"
         if report.success:

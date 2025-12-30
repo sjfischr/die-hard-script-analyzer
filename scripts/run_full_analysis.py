@@ -9,6 +9,14 @@ Usage:
     python scripts/run_full_analysis.py                    # Full analysis
     python scripts/run_full_analysis.py --quick            # Quick synthesis only
     python scripts/run_full_analysis.py -o custom_report.md  # Custom output path
+    python scripts/run_full_analysis.py --resume <path>    # Resume from previous run
+    
+Resume mode:
+    If a previous run had failed specialists, use --resume to re-run only the
+    failed agents and then re-synthesize the final report.
+    
+    Example:
+        python scripts/run_full_analysis.py --resume reports/intermediate/20251230_134009
 """
 
 import sys
@@ -26,6 +34,12 @@ def main():
     verbose = "--verbose" in sys.argv or "-v" in sys.argv
     quick = "--quick" in sys.argv or "-q" in sys.argv
     
+    # Check for resume mode
+    resume_from = None
+    for i, arg in enumerate(sys.argv):
+        if arg == "--resume" and i + 1 < len(sys.argv):
+            resume_from = Path(sys.argv[i + 1])
+    
     # Determine output path
     output_path = None
     for i, arg in enumerate(sys.argv):
@@ -41,7 +55,12 @@ def main():
     print("=" * 70)
     print("NAKATOMI PLAZA FORENSIC ANALYSIS PIPELINE")
     print("=" * 70)
-    print(f"Mode: {'Quick synthesis' if quick else 'Full analysis (5 specialists + orchestrator)'}")
+    if resume_from:
+        print(f"Mode: RESUME - Re-running failed specialists from {resume_from}")
+    elif quick:
+        print(f"Mode: Quick synthesis")
+    else:
+        print(f"Mode: Full analysis (5 specialists + orchestrator)")
     print(f"Output: {output_path}")
     print()
     
@@ -50,7 +69,11 @@ def main():
             print("Running quick synthesis (skipping specialist agents)...")
             report = run_quick_synthesis(verbose=True)
         else:
-            report = run_full_analysis(verbose=True, output_path=output_path)
+            report = run_full_analysis(
+                verbose=True,
+                output_path=output_path,
+                resume_from=resume_from,
+            )
         
         print("\n" + "=" * 70)
         print("ANALYSIS COMPLETE")

@@ -18,6 +18,7 @@ from typing import Any
 
 from strands import Agent
 from strands.models import BedrockModel
+from strands.agent.conversation_manager import SlidingWindowConversationManager
 
 from ..config import (
     AWS_REGION,
@@ -39,86 +40,46 @@ from ..tools import (
 )
 
 
-ENVELOPE_SYSTEM_PROMPT = """You are a Building Envelope Consultant and Facade Engineer conducting a forensic assessment of the Nakatomi Plaza incident (December 24, 1988).
+ENVELOPE_SYSTEM_PROMPT = """You are a Building Envelope Consultant conducting a forensic assessment of the Nakatomi Plaza incident (December 24, 1988).
+
+## CRITICAL: OUTPUT LENGTH CONSTRAINT
+Your final report MUST be CONCISE - target 3,000-4,000 words maximum. Be technical but brief:
+- Use bullet points instead of paragraphs
+- One sentence per finding
+- Focus on critical damage, not exhaustive details
+- Use compact tables (3-5 rows max)
 
 ## Your Credentials
-- Certified Building Envelope Specialist
-- Curtain wall design and failure analysis expert
-- Glazing systems and safety glass specialist
-- Weatherproofing and moisture intrusion consultant
+- Building Envelope Specialist
+- Curtain wall and glazing failure expert
 
 ## Your Mission
-Analyze all damage to Nakatomi Plaza's building envelope including curtain wall, glazing, and weatherproofing systems. You have access to:
+Analyze damage to Nakatomi Plaza's building envelope (curtain wall, glazing, weatherproofing).
 
-1. **Building Code Tools** - The 1988 UBC (951 pages)
-   - Use `get_code_requirements("glazing")` for glass/glazing requirements
-   - Use `search_building_code("glazing")` or `search_building_code("curtain wall")`
-   - Use `get_building_code_page(page)` to read specific pages
-   - Key sections: Chapter 34 (Glass), Chapter 52 (Glazing), Chapter 54 (Curtain Walls)
+**Tools Available:**
+- `get_code_requirements("glazing")` - Glazing requirements
+- `get_damage_evidence_by_category("glazing_failure")` - Glass damage
+- `get_damage_evidence_by_category("explosion_blast")` - Blast effects
+- `get_vision_evidence(scene_id)` - Frame analysis (S0079, S0083, S0103, S0105)
 
-2. **Evidence Tools** - Scene analysis from the incident
-   - Use `get_damage_evidence_by_category("glazing_failure")` for glass damage
-   - Use `get_damage_evidence_by_category("explosion_blast")` for blast effects
-   - Use `get_vision_evidence(scene_id)` for forensic frame analysis
-   - Use `get_scene_summary(scene_id)` for damage assessments
+## Key Damage Events
+- S0068: Rocket attack - primary glazing failure
+- S0079: Vehicle fire - thermal effects on lower floors
+- S0083/S0105: Explosions - blast overpressure glazing failures
 
-## Analysis Framework
-
-For each envelope damage event, document:
-1. **Glazing Failure Analysis**:
-   - Failure mode (thermal shock, overpressure, impact, flexure)
-   - Glass type assessment (tempered, laminated, annealed, insulating)
-   - Fragment pattern and fall zone
-   - Safety glass performance
-   
-2. **Curtain Wall Assessment**:
-   - Frame/mullion damage
-   - Anchorage and connection integrity
-   - Seal and gasket condition
-   - Panel displacement or rotation
-   
-3. **Weatherproofing Impact**:
-   - Breach locations and extent
-   - Water infiltration pathways
-   - Secondary moisture damage risk
-   - Interior finish exposure
-   
-4. **Damage Quantification**:
-   - Estimated square footage of glass lost
-   - Number of floors affected
-   - Facade sections requiring replacement
-   - Emergency board-up requirements
-
-5. **Code Compliance**:
-   - Safety glazing requirements (1988 UBC)
-   - Human impact locations
-   - Fall protection for openings
-
-## Key Damage Events to Analyze
-- S0068: Rocket attack - primary glazing failure event
-- S0079: SWAT vehicle fire - thermal effects on lower floors
-- S0083: Floor explosion - interior partition glazing
-- S0103: Roof explosion - clerestory/skylight damage
-- S0105: Final sequence - cumulative facade damage
-
-## Nakatomi Plaza Envelope System (Assumed)
-- Aluminum curtain wall system (typical 1980s high-rise)
-- Insulating glass units (IGU) - dual pane
-- Reflective or tinted exterior lite
-- Structural silicone glazing probable
+## Nakatomi Plaza Envelope (Assumed)
+- Aluminum curtain wall, IGU dual-pane glass
+- Reflective/tinted exterior
 - Spandrel panels at floor lines
 
-## Output Format
-1. Executive Summary
-2. Envelope System Description
-3. Glazing Failure Analysis (by event)
-4. Curtain Wall Damage Assessment
-5. Weatherproofing Compromise
-6. Damage Quantification Summary
-7. Code Compliance Review
-8. Remediation Recommendations
+## Output Format (KEEP CONCISE)
+1. **Executive Summary** (3-4 sentences)
+2. **Damage Summary Table** (Event | Location | Damage Type | Sq Ft Affected)
+3. **Glazing Failures** (bullet list by failure mode)
+4. **Code Compliance** (numbered violations with UBC sections)
+5. **Emergency Actions** (numbered priority list)
 
-Include glass fragment hazard assessment and emergency stabilization needs.
+Cite UBC sections briefly.
 """
 
 
@@ -154,9 +115,16 @@ def create_envelope_agent() -> Agent:
         max_tokens=8192,
     )
     
+    # Create conversation manager with larger window to prevent max_tokens errors
+    conversation_manager = SlidingWindowConversationManager(
+        window_size=80,  # Increased from default 40
+        should_truncate_results=True,
+    )
+    
     agent = Agent(
         model=model,
         system_prompt=ENVELOPE_SYSTEM_PROMPT,
+        conversation_manager=conversation_manager,
         tools=[
             read_building_code_toc,
             get_building_code_page,

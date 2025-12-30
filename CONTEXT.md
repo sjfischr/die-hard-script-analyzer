@@ -136,6 +136,78 @@ This project succeeds if:
 
 ---
 
+## Applicable Building Code
+
+All compliance assessments reference the **1988 Uniform Building Code (UBC)**, the code in effect at the time of the fictional incident (December 24, 1988).
+
+Key sections applied:
+- **Section 1807**: High-Rise Building Requirements (buildings >75 feet)
+  - 1807(c): Automatic sprinkler systems
+  - 1807(d): Smoke detection systems
+  - 1807(e): Alarm and communication systems
+  - 1807(f): Central control station requirements
+  - 1807(g): Smoke control systems
+  - 1807(h): Elevator requirements
+  - 1807(i): Standby power and emergency systems
+  - 1807(j): Exit requirements for high-rise buildings
+- **Section 2312**: Seismic Zone 4 requirements (Los Angeles)
+- **Chapter 33**: Exits and exit facilities
+- **Chapter 54**: Glass and glazing requirements
+
+The 1988 UBC was chosen because it represents the actual regulatory environment Nakatomi Plaza would have been constructed under.
+
+---
+
+## Project Outcomes
+
+### What Worked Well
+
+1. **Multi-Agent Decomposition**: Separating analysis into 5 specialist domains produced deeper, more focused assessments than a single monolithic analysis would have.
+
+2. **Evidence Tools**: The structured tool layer (11 tools) forced agents to cite specific scenes and code sections rather than generating generic content.
+
+3. **Cross-Cutting Synthesis**: The orchestrator (Claude Opus 4.5) successfully identified systemic issues that spanned multiple disciplines:
+   - Central control station as single point of failure
+   - Elevator shaft as multi-system failure propagation path
+   - Cascading failure analysis connecting communications → life safety → egress
+
+4. **Code Compliance Framework**: Grounding analysis in the 1988 UBC gave agents concrete requirements to evaluate against, producing 24+ specific code citations in the final report.
+
+5. **Vision Analysis Integration**: Frame-by-frame video analysis of key damage scenes (S0079, S0083, S0105) provided concrete visual evidence that improved damage assessments.
+
+### Issues Encountered and Solutions
+
+| Issue | Root Cause | Solution |
+|-------|------------|----------|
+| **4/5 specialists failed on first run** | Claude's output token limit (~8K) exceeded; agents generating 50-80KB single-response reports | Added "CRITICAL: OUTPUT LENGTH CONSTRAINT" to prompts targeting 3,000-4,000 words |
+| **Lost all work at synthesis** | No intermediate saves; pipeline had single point of failure | Implemented `reports/intermediate/` directory with per-agent saves |
+| **Reports wrapped in JSON** | Agent outputs saved raw including conversation wrapper `[{'text': ...}]` | Created `clean_report.py` to extract and unescape markdown content |
+| **Resume mode needed** | Re-running entire pipeline wasteful when 1 agent succeeded | Added `--resume <dir>` flag to `run_full_analysis.py` to skip completed specialists |
+| **Word export broken** | JSON-escaped content (`\\n` literals) rendered as plaintext | Clean reports before export; markdown parser handles proper content |
+
+### Key Metrics
+
+| Metric | Value |
+|--------|-------|
+| Total specialist agent runs | 5 |
+| Total tool calls (all agents) | 100+ |
+| Final report length | ~37,000 characters |
+| Specialist reports combined | ~95,000 characters |
+| Pipeline execution time | ~10 minutes |
+| Code sections cited | 24+ |
+| Scenes analyzed | 109 (4 with vision analysis) |
+
+### Damage Assessment Summary
+
+The forensic analysis concluded:
+- **Building Status**: UNSAFE FOR OCCUPANCY
+- **Damage Severity**: CATASTROPHIC (Category 5/5)
+- **Restoration Cost Estimate**: $42-74 million
+- **Restoration Timeline**: 18-36 months
+- **Section 1807 Compliance During Incident**: 0/8 testable requirements met
+
+---
+
 ## Summary
 
 This project is an experiment in **doing AI analysis the hard way**:

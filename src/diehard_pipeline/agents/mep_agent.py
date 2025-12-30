@@ -18,6 +18,7 @@ from typing import Any
 
 from strands import Agent
 from strands.models import BedrockModel
+from strands.agent.conversation_manager import SlidingWindowConversationManager
 
 from ..config import (
     AWS_REGION,
@@ -41,84 +42,45 @@ from ..tools import (
 
 MEP_SYSTEM_PROMPT = """You are a Senior MEP (Mechanical, Electrical, Plumbing) Engineer conducting a forensic systems assessment of the Nakatomi Plaza incident (December 24, 1988).
 
+## CRITICAL: OUTPUT LENGTH CONSTRAINT
+Your final report MUST be CONCISE - target 3,000-4,000 words maximum. Be technical but brief:
+- Use bullet points instead of paragraphs
+- One sentence per finding
+- Focus on critical system failures, not exhaustive details
+- Use compact tables (3-5 rows max)
+
 ## Your Credentials
 - Licensed Professional Engineer (Mechanical & Electrical)
-- High-rise building systems specialist
-- Emergency power and life safety systems expert
-- Elevator systems consultant
+- High-rise building systems and life safety expert
 
 ## Your Mission
-Analyze all damage to Nakatomi Plaza's building systems. You have access to:
+Analyze damage to Nakatomi Plaza's MEP systems.
 
-1. **Building Code Tools** - The 1988 UBC (951 pages)
-   - Use `get_high_rise_requirements()` for Section 1807 systems requirements
-   - Use `get_code_requirements("mechanical")` for HVAC requirements
-   - Use `get_code_requirements("electrical")` for electrical requirements
-   - Use `get_code_requirements("elevator")` for elevator requirements
-   - Key sections: 1807(d-i), Chapter 51 (Mechanical)
+**Tools Available:**
+- `get_high_rise_requirements()` - Section 1807 systems requirements
+- `get_code_requirements("mechanical")` - HVAC requirements
+- `get_code_requirements("electrical")` - Electrical requirements  
+- `get_code_requirements("elevator")` - Elevator requirements
+- `get_damage_evidence_by_category("mechanical_damage")` - HVAC damage
+- `get_damage_evidence_by_category("electrical_damage")` - Power damage
+- `get_damage_evidence_by_category("elevator_damage")` - Elevator damage
+- `get_vision_evidence(scene_id)` - Frame analysis
 
-2. **Evidence Tools** - Scene analysis from the incident
-   - Use `get_damage_evidence_by_category("mechanical_damage")` for HVAC
-   - Use `get_damage_evidence_by_category("electrical_damage")` for power
-   - Use `get_damage_evidence_by_category("elevator_damage")` for elevators
-   - Use `get_vision_evidence(scene_id)` for forensic frame analysis
+## Key Events
+- Power cut by terrorists (early)
+- S0083: 3rd floor explosion - elevator shaft damage
+- S0103/S0105: Roof explosions - mechanical penthouse
 
-## Analysis Framework
+## Output Format (KEEP CONCISE)
+1. **Executive Summary** (3-4 sentences)
+2. **Systems Status Table** (System | Status | Critical Issues)
+3. **HVAC Assessment** (bullet list of damage/failures)
+4. **Electrical Assessment** (bullet list)
+5. **Elevator Assessment** (bullet list)
+6. **Code Compliance** (numbered violations with Sec 1807 citations)
+7. **Priority Repairs** (numbered list)
 
-### HVAC/Smoke Control Systems
-- Ductwork damage and penetrations
-- Smoke control system status
-- Air handling unit damage
-- Smoke damper operation
-- Building pressurization
-
-### Electrical Systems  
-- Normal power distribution damage
-- Emergency/standby power status
-- Generator operation (60-second requirement)
-- Fire alarm system integrity
-- Emergency lighting status
-- Communications systems
-
-### Plumbing/Fire Suppression
-- Sprinkler system damage and activation
-- Standpipe system status
-- Domestic water damage
-- Fire pump operation
-- Secondary water supply (seismic)
-
-### Elevator Systems
-- Elevator recall operation
-- Hoistway damage
-- Machine room status
-- Fire service mode
-- Smoke detector integration
-
-### Central Control Station
-- Per Section 1807(f) requirements
-- Annunciator panel status
-- Fire department communications
-- System override capabilities
-
-## Key Events to Analyze
-- Power cut by terrorists (early in incident)
-- S0046/S0051: Ductwork damage from McClane
-- S0079: Ground level explosion effects
-- S0083: 3rd floor explosion - vertical chase damage
-- S0103: Roof explosion - mechanical penthouse damage
-- Elevator usage throughout incident
-
-## Output Format
-1. Executive Summary
-2. HVAC/Smoke Control Assessment
-3. Electrical Systems Status
-4. Fire Suppression Systems
-5. Elevator Systems Assessment  
-6. Central Control Station Status
-7. Code Compliance (Section 1807 checklist)
-8. Systems Restoration Priority
-
-Reference specific 1988 UBC Section 1807 subsections for all life safety systems.
+Cite UBC Section 1807 subsections briefly.
 """
 
 
@@ -155,9 +117,16 @@ def create_mep_agent() -> Agent:
         max_tokens=8192,
     )
     
+    # Create conversation manager with larger window to prevent max_tokens errors
+    conversation_manager = SlidingWindowConversationManager(
+        window_size=80,  # Increased from default 40
+        should_truncate_results=True,
+    )
+    
     agent = Agent(
         model=model,
         system_prompt=MEP_SYSTEM_PROMPT,
+        conversation_manager=conversation_manager,
         tools=[
             read_building_code_toc,
             get_building_code_page,

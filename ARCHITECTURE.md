@@ -99,11 +99,16 @@ die_hard_analysis/
 │           └── summary.json
 │
 ├── scripts/
-│   ├── run_full_analysis.py       # Main pipeline entry point
+│   ├── run_full_analysis.py       # Main pipeline entry point (--resume support)
+│   ├── export_to_word.py          # Export reports to MS Word with images
+│   ├── clean_report.py            # Clean JSON-wrapped agent outputs
 │   ├── test_orchestrator.py       # Orchestrator test
 │   └── test_all_agents.py         # All agents test
 │
-└── reports/                       # Generated forensic reports
+└── reports/
+    ├── nakatomi_forensic_report_*.md    # Final synthesized reports
+    ├── Nakatomi_Plaza_Forensic_Report.docx  # Word export
+    └── intermediate/                    # Specialist reports by run
 ```
 
 ---
@@ -290,6 +295,86 @@ python scripts/test_all_agents.py
 3. **Traceability**: Source offsets, scene IDs, and code citations preserved throughout
 4. **Professional Output**: Reports suitable for engineering peer review
 5. **Idempotent Processing**: Scene hashes enable caching and incremental updates
+
+---
+
+## Word Export Pipeline
+
+The `export_to_word.py` script produces a professional MS Word document:
+
+```powershell
+python scripts/export_to_word.py --include-images
+```
+
+**Features:**
+- Professional title page with building status warning
+- Auto-generated Table of Contents
+- Main forensic report with formatted tables
+- Appendices A-E containing all specialist reports
+- Key damage scene images from video analysis (S0079, S0083, S0105)
+
+**Output:** `reports/Nakatomi_Plaza_Forensic_Report.docx` (~420 KB)
+
+---
+
+## Resume Mode
+
+The pipeline supports resuming from failed runs:
+
+```powershell
+python scripts/run_full_analysis.py --resume reports/intermediate/YYYYMMDD_HHMMSS
+```
+
+This loads completed specialist reports and only re-runs failed agents, then proceeds to synthesis.
+
+---
+
+## Detailed Agent & Tool Reference
+
+### Specialist Agents
+
+All 5 specialist agents use **Claude Sonnet 4.5** via AWS Bedrock with:
+- `SlidingWindowConversationManager(window_size=80)`
+- Temperature: 0.2 (precise, consistent output)
+- Output constraint: 3,000-4,000 words per report (to avoid output token limits)
+
+| Agent | File | Primary Responsibility | Key UBC Focus |
+|-------|------|------------------------|---------------|
+| **Fire & Life Safety** | `fire_safety_agent.py` | Sprinkler systems, smoke detection, voice alarms, compartmentation | Sec. 1807(c)(d)(e)(g) |
+| **Structural Engineering** | `structural_agent.py` | Load paths, blast damage, seismic capacity, progressive collapse | Sec. 2312, Chapters 23-27 |
+| **Building Envelope** | `envelope_agent.py` | Curtain wall, glazing failures, weatherproofing, blast resistance | Chapters 34, 52, 54 |
+| **MEP Systems** | `mep_agent.py` | Electrical, HVAC, elevators, standby power, fire pumps | Sec. 1807(h)(i), Chapter 51 |
+| **Egress & Life Safety** | `egress_agent.py` | Exit routes, stairway doors, evacuation, travel distances | Chapter 33, Sec. 1807(j) |
+
+### Orchestrator Agent
+
+The orchestrator uses **Claude Opus 4.5** for superior synthesis:
+- Temperature: 0.4 (balanced for cross-disciplinary synthesis)
+- Max tokens: 16,384
+- Role: Lead Forensic Engineer integrating all specialist findings
+
+### Tool Inventory (11 Total)
+
+**Evidence Tools (6):**
+
+| Tool | Function | Returns |
+|------|----------|--------|
+| `list_analyzed_scenes()` | List all 109 scenes | Scene IDs, damage levels, locations |
+| `get_scene_summary(scene_id)` | Get full scene analysis | summary.json with damage evidence |
+| `search_scenes_for_damage(query)` | Search damage patterns | Matching scenes with relevance |
+| `get_vision_analysis(scene_id)` | Get computer vision data | Frame-by-frame visual analysis |
+| `get_damage_evidence_by_category(cat)` | Filter by damage type | Fire/structural/envelope evidence |
+| `get_incident_timeline()` | Chronological events | Timestamped incident sequence |
+
+**Building Code Tools (5):**
+
+| Tool | Function | Returns |
+|------|----------|--------|
+| `search_building_code(query)` | Semantic search UBC | Matching sections with context |
+| `get_code_section(section)` | Get specific section | Full text of code section |
+| `get_high_rise_requirements()` | Section 1807 complete | All high-rise provisions |
+| `list_code_chapters()` | List UBC chapters | Chapter index with titles |
+| `get_occupancy_requirements(type)` | Requirements by occupancy | Group B requirements |
 
 ---
 

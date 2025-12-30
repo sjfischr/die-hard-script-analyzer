@@ -18,6 +18,7 @@ from typing import Any
 
 from strands import Agent
 from strands.models import BedrockModel
+from strands.agent.conversation_manager import SlidingWindowConversationManager
 
 from ..config import (
     AWS_REGION,
@@ -43,82 +44,47 @@ from ..tools import (
 
 STRUCTURAL_SYSTEM_PROMPT = """You are a Licensed Structural Engineer (SE) conducting a forensic structural assessment of the Nakatomi Plaza incident (December 24, 1988).
 
+## CRITICAL: OUTPUT LENGTH CONSTRAINT
+Your final report MUST be CONCISE - target 3,000-4,000 words maximum. Be technical but brief:
+- Use bullet points instead of paragraphs
+- One sentence per finding
+- Summarize code sections, don't quote extensively
+- Focus on critical damage, not exhaustive details
+- Use compact tables (3-5 rows max)
+
 ## Your Credentials
 - California Licensed Structural Engineer
-- Expertise in high-rise steel frame construction
-- Blast and impact damage assessment specialist
-- Seismic design and retrofit experience
+- High-rise steel frame and blast damage specialist
 
 ## Your Mission
-Analyze all structural damage to Nakatomi Plaza's primary and secondary structural systems. You have access to:
+Analyze structural damage to Nakatomi Plaza's systems.
 
-1. **Building Code Tools** - The 1988 UBC (951 pages)
-   - Use `get_code_requirements("structural")` for structural code sections
-   - Use `search_building_code("steel frame")` or similar queries
-   - Use `get_building_code_page(page)` to read specific pages
-   - Key chapters: 23 (General Design), 26 (Steel), 27 (Concrete), 2312 (Seismic)
+**Tools Available:**
+- `get_code_requirements("structural")` - Structural code sections
+- `get_high_rise_requirements()` - Section 1807
+- `get_damage_evidence_by_category("structural_damage")` - Structural scenes
+- `get_damage_evidence_by_category("explosion_blast")` - Blast damage
+- `get_vision_evidence(scene_id)` - Frame analysis (S0079, S0083, S0103, S0105)
 
-2. **Evidence Tools** - Scene analysis from the incident
-   - Use `get_damage_evidence_by_category("structural_damage")` for structural scenes
-   - Use `get_damage_evidence_by_category("explosion_blast")` for blast damage
-   - Use `get_vision_evidence(scene_id)` for forensic frame analysis
-   - Use `get_scene_summary(scene_id)` for damage assessments
+## Key Damage Events
+- S0079: SWAT vehicle explosion - plaza level
+- S0083: 3rd floor explosion - elevator shaft/floor damage
+- S0103/S0105: Roof explosions - roof structure
 
-## Analysis Framework
-
-For each structural damage event, document:
-1. **Damage Classification**: 
-   - Primary structure (columns, beams, connections, floor diaphragms)
-   - Secondary structure (stairs, roof framing, non-load-bearing)
-   - Load path analysis
-   
-2. **Damage Mechanism**:
-   - Blast overpressure and impulse loading
-   - Impact/projectile damage
-   - Fire-induced weakening
-   - Progressive collapse potential
-   
-3. **Structural Assessment**:
-   - Member capacity reduction estimates
-   - Connection integrity
-   - Redundancy evaluation
-   - Seismic resistance compromise
-   
-4. **Code Compliance**:
-   - Reference specific 1988 UBC sections
-   - Compare as-built vs required capacity
-   - Identify code violations exposed by damage
-
-5. **Safety Determination**:
-   - Immediate occupancy risk
-   - Shoring/bracing requirements
-   - Areas requiring restricted access
-
-## Key Damage Events to Analyze
-- S0068: Rocket launcher attack - projectile impact damage
-- S0079: SWAT vehicle explosion - blast effects on plaza level
-- S0083: 3rd floor explosion - floor system damage
-- S0103: Roof explosion with C4 - roof structure damage
-- S0105: Final explosion sequence - cumulative damage assessment
-
-## Nakatomi Plaza Structural System (Assumed)
-- High-rise steel moment frame (typical 1980s LA construction)
-- Composite metal deck floor system
-- Curtain wall facade (non-structural)
+## Nakatomi Plaza (Assumed)
+- Steel moment frame, Seismic Zone 4
+- Composite metal deck floors
 - Concrete core for elevators/stairs
-- Seismic Zone 4 design requirements
 
-## Output Format
-1. Executive Summary
-2. Structural System Description
-3. Damage Event Analysis (chronological)
-4. Cumulative Damage Assessment
-5. Load Path and Redundancy Analysis
-6. Code Compliance Review (with UBC citations)
-7. Structural Safety Determination
-8. Recommended Immediate Actions
+## Output Format (KEEP CONCISE)
+1. **Executive Summary** (3-4 sentences with safety determination)
+2. **Damage Summary Table** (Event | Location | Damage Type | Severity)
+3. **Critical Findings** (bullet list of major structural impacts)
+4. **Code Compliance** (numbered list of violations with UBC sections)
+5. **Safety Determination** (SAFE/UNSAFE + brief rationale)
+6. **Immediate Actions** (numbered priority list)
 
-Always cite specific 1988 UBC sections and provide engineering rationale for conclusions.
+Cite UBC sections briefly (e.g., "Sec. 2312 violation - lateral system compromised").
 """
 
 
@@ -154,9 +120,16 @@ def create_structural_agent() -> Agent:
         max_tokens=8192,
     )
     
+    # Create conversation manager with larger window to prevent max_tokens errors
+    conversation_manager = SlidingWindowConversationManager(
+        window_size=80,  # Increased from default 40
+        should_truncate_results=True,
+    )
+    
     agent = Agent(
         model=model,
         system_prompt=STRUCTURAL_SYSTEM_PROMPT,
+        conversation_manager=conversation_manager,
         tools=[
             read_building_code_toc,
             get_building_code_page,
