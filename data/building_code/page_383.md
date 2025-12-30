@@ -1,0 +1,132 @@
+# Page 383
+
+25-R-1, 25-R-2, 25-R-3
+UNIFORM BUILDING CODE
+TABLE NO. 25-R-1-ALLOWABLE SPANS FOR LUMBER
+FLOOR AND ROOF SHEATHING1 3
+MINIMUM NET THICKNESS (Inches)
+OF LUMBER PLACED
+SPAN
+PERPENDICULAR TO SUPPORTS
+DIAGONALLY TO SUPPORTS
+(Inches)
+Surfaced
+Surfaced
+Surfaced Dry2
+Surfaced Dry2
+Unseasoned
+Unseasoned
+FLOORS
+1. 24
+3/4
+25/32
+25/32
+3/4
+5/8
+2. 16
+5/8
+11/16
+11/16
+ROOFS
+3. 24
+5/8
+3/4
+25/32
+11/16
+Installation details shall conform to Sections 2517 (e) 1 and 2517 (h) 7 for
+floor and roof sheathing, respectively.
+²Maximum 19 percent moisture content.
+³Floor or roof sheathing conforming with this table shall be deemed to meet
+the design criteria of Section 2516.
+TABLE NO. 25-R-2-SHEATHING LUMBER SHALL MEET THE FOLLOWING
+MINIMUM GRADE REQUIREMENTS: BOARD GRADE
+SPACED ROOF
+SOLID FLOOR OR
+U.B.C. STANDARD
+ROOF SHEATHING
+SHEATHING
+NUMBER
+1. Utility
+25-2, 25-3 or 25-4
+Standard
+2. 4 Common or
+25-2, 25-3, 25-4
+3 Common or Standard
+Utility
+25-5 or 25-8
+3.No.3
+25-6
+No. 2
+Construction Common
+4. Merchantable
+25-7
+TABLE NO. 25-R-3-SIZE, HEIGHT AND SPACING OF WOOD STUDS¹
+NONBEARING
+BEARING WALLS
+WALLS
+SUPPORTING
+SUPPORTING
+SUPPORTING
+LATERALLY
+LATERALLY
+TWO FLOORS,
+ONE FLOOR,
+ROOF AND
+UNSUPPORTED
+UNSUPPORTED
+ROOF AND
+CEILING
+ROOF AND
+STUD
+STUD
+STUD
+ONLY
+CEILING
+CEILING
+HEIGHT3
+SPACING
+HEIGHT3
+SIZE
+-
+(Feet)
+SPACING (Inches)
+(Inches)
+(Feet)
+(Inches)
+16
+10
+1.2x3²
+-----
+--
+-
+-
+24
+24
+14
+2.2x4
+10
+16
+-
+24
+24
+14
+16
+3.3x4
+24
+10
+24
+24
+16
+10
+4. 2 X 5
+24
+I
+16
+24
+20
+24
+24
+10
+5. 2 X 6
+(Continued)
+360

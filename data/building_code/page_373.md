@@ -1,0 +1,185 @@
+# Page 373
+
+25-J-2
+350
+TABLE NO. 25-J-2-ALLOWABLE SHEAR IN POUNDS PER FOOT FOR HORIZONTAL PARTICLEBOARD DIAPHRAGMS
+WITH FRAMING OF DOUGLAS FIR-LARCH OR SOUTHERN PINE1
+UNBLOCKED DIAPHRAGMS
+BLOCKED DIAPHRAGMS
+Nail Spacing (In.) at diaphragm
+Nails Spaced 6" max. at
+Supported Edges
+boundaries (all cases), at contin-
+uous panel edges parallel to
+load (Cases 3 & 4), and at
+all panel edges (Cases 5 & 6)
+Case 1 (No
+MINIMUM
+22
+21/22
+MINIMUM
+MINIMUM
+unblocked
+NOMINAL
+6
+4
+All other
+WIDTH OF
+NAIL
+edges or
+NOMINAL
+Nail Spacing (In.) at other panel
+configurations
+continuous
+PENETRATION
+FRAMING
+PANEL
+edges (Cases 1, 2, 3 & 4)
+(Cases 2, 3
+COMMON
+joints parallel
+THICKNESS
+MEMBER
+IN FRAMING
+4, 5 & 6)
+PANEL GRADE
+NAIL SIZE
+6
+(Inches)
+3
+to load)
+(Inches)
+(Inch)
+6
+4
+110
+380
+225
+150
+335
+2
+170
+5/16
+125
+250
+170
+3
+430
+190
+380
+6d
+1½
+125
+250
+165
+420
+2
+185
+375
+3/8
+140
+475
+280
+420
+3
+210
+185
+160
+320
+545
+215
+240
+2
+480
+3/8
+180
+610
+360
+240
+3
+270
+540
+170
+340
+575
+230
+505
+2
+255
+2-M-W
+1½
+8d
+7/16
+190
+645
+570
+255
+285
+380
+3
+UNIFORM BUILDING CODE
+180
+530
+240
+360
+600
+2
+270
+½
+200
+600
+675
+300
+400
+265
+3
+190
+655
+255
+385
+575
+290
+2
+½
+215
+290
+650
+735
+430
+3
+325
+10d3
+15/8
+215
+730
+640
+285
+320
+425
+2
+5/8
+240
+820
+320
+480
+3
+360
+720
+215
+640
+285
+425
+730
+320
+2
+2-M-3
+15/8
+3/4
+10d3
+240
+320
+360
+480
+820
+3
+720

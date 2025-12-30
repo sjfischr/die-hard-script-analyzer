@@ -1,0 +1,290 @@
+# Page 351
+
+25-C-1
+328
+TABLE NO. 25-C-1 PART B-ALLOWABLE UNIT STRESSES FOR STRUCTURAL GLUED-LAMINATED TIMBER
+FOR NORMAL LOADING DURATION 23
+Members stressed principally in axial tension or compression or in bending with load applied parallel
+to the wide faces of the laminations
+BENDING ABOUT X-X AXIS
+BENDING ABOUT Y-Y AXIS
+Loaded Parallel
+Loaded
+to Wide Faces
+Perpen-
+X
+Y
+of Laminations
+dicular
+AXIALLY LOADED
+to Wide
+Y
+Faces of
+X
+X
+Lamina-
+tions
+X
+Compression
+Tension
+Perallel
+Parallel to
+Extreme Fiber
+to Grain
+Grain
+Horizontal Shear7 Fwy
+Extreme Fiber in Bending6 Fbyy
+Fc
+F,
+in Bending8 Fbxx
+4 or More
+COMPRES-
+Horizon-
+Lams (For
+SION PER-
+tal Shear
+members
+MODULUS
+PENDIC-
+Fxx
+with
+OF
+ULAR TO
+multiple-
+2 Lams
+ELASTICITY
+COMBINA-
+GRAIN
+2 or More
+4 or More
+4 or More
+2 or More
+4 or More
+4 or More
+to 15 in.
+piece
+E14
+TION
+Fct
+2 or 3 Lams
+Lams
+Lams10
+Deep9
+Lams
+Lams
+2 Lams
+2 Lams
+Lams
+Lams
+3 Lams
+3 Lams
+lamina-
+SYMBOL
+SPECIES4
+X 106 psi
+GRADE⁵
+psi
+psi
+psi
+psi
+psi
+psi
+psi
+tions.)13
+psi
+psi
+psi
+psi
+psi
+psi
+4
+8
+f
+2
+3
+5
+18
+7
+13
+9
+17
+6
+15
+16
+10
+14
+11
+12
+Visually Graded Western Species
+1.5
+56011
+1500
+1200
+165
+L3
+145
+1
+1450
+125
+1550
+1250
+1000
+135
+1250
+900
+75
+UNIFORM BUILDING CODE
+1.7
+165
+1600
+2
+2000
+56011
+1800
+L2
+125
+145
+135
+1900
+1300
+1700
+1250
+1600
+75
+1850
+165
+2300
+1.8
+3
+650
+L2D
+2000
+2100
+2300
+125
+145
+135
+1550
+1450
+1850
+75
+1.9
+165
+LICL
+1900
+2200
+2200
+59011
+125
+145
+4
+2000
+135
+1900
+2100
+1650
+1400
+75
+DF
+2.0
+2100
+2400
+650
+165
+5
+L1
+2400
+145
+2200
+135
+1800
+125
+2400
+1600
+2100
+75
+550
+1.4
+6
+140
+N3C
+550
+470
+105
+120
+350
+450
+875
+550
+550
+115
+60
+-
+1.5
+700
+N3M
+7
+125
+560
+165
+1450
+145
+1000
+1000
+135
+1550
+1250
+900
+75
+-
+1.6
+165
+56011
+1150
+8
+N2
+1600
+1600
+125
+145
+1350
+1550
+1300
+135
+1000
+1550
+75
+1350
+1.8
+145
+125
+165
+1850
+1500
+1850
+650
+1800
+1600
+N2D
+135
+75
+1800
+9
+1150
+1450
+1.8
+56011
+165
+2100
+1950
+125
+145
+1950
+1750
+1500
+1750
+NI
+135
+1300
+10
+75

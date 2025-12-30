@@ -1,0 +1,228 @@
+# Page 297
+
+274
+25-A-1
+TABLE NO. A-1-ALLOWABLE UNIT STRESSES-STRUCTURAL LUMBER-(Continued)
+Allowable Unit Stresses for Structural Lumber-VISUAL GRADING
+(Normal loading. See also Section 2504)
+ALLOWABLE UNIT STRESSES IN POUNDS PER SQUARE INCH
+EXTREME FIBER IN
+BENDING F₆
+Compres-
+Compres-
+U.B.C. STDS
+MODULUS
+Tension
+sion per-
+sion
+Single-
+UNDER
+OF
+Horizontal
+SIZE
+Repetitive-
+Parallel
+Parallel
+pendicular
+member
+WHICH
+ELASTICITY
+to Grain
+Shear
+SPECIES AND
+to Grain
+to Grain
+CLASSIFI-
+member
+GRADED
+Fv
+COMMERCIAL GRADE
+CATION
+E 21
+Fct 21
+Fc
+Uses
+Uses
+F1
+DOUGLAS FIR - LARCH (Surfaced dry or surfaced green. Used at 19% max. m.c.)
+DOUGLAS FIR - LARCH (North)
+Dense Select Structural
+2450
+2800
+1400
+95
+1,900,000
+1850
+730
+Select Structural
+2100
+2400
+1200
+95
+1,800,000
+1600
+625
+Dense No. 1
+2050
+2400
+1200
+95
+1,900,000
+1450
+730
+No. 1
+2" to 4"
+1750
+2050
+1050
+95
+1,800,000
+1250
+625
+Dense No. 2
+thick
+1950
+1700
+95
+1000
+1,700,000
+1150
+730
+2" to 4"
+No. 2
+1650
+1450
+850
+95
+1,700,000
+1000
+625
+25-2
+No. 3
+wide
+800
+925
+475
+600
+95
+1,500,000
+625
+25-3
+Appearance
+1750
+2050
+95
+1,800,000
+1050
+1500
+625
+and
+Stud
+800
+925
+600
+95
+475
+1,500,000
+625
+25-4
+UNIFORM BUILDING CODE
+(See footnotes
+Construction
+1050
+1200
+1,500,000
+625
+95
+1150
+625
+2" to 4"
+2 through 9,
+Standard
+600
+675
+1,500,000
+350
+95
+925
+625
+thick
+11, 13,
+Utility
+275
+325
+1,500,000
+95
+600
+175
+625
+4" wide
+15 and 16)
+Dense Select Structural
+2100
+2400
+1400
+1,900,000
+95
+1650
+730
+Select Structural
+1800
+2050
+1,800,000
+95
+1200
+1400
+625
+Dense No. 1
+1800
+2050
+1,900,000
+95
+1450
+1200
+2" to 4"
+730
+1500
+No. 1
+1,800,000
+1750
+95
+1000
+1250
+625
+thick
+Dense No. 2
+1450
+1,700,000
+1700
+95
+775
+1250
+5" and
+730
+1250
+650
+1450
+1,700,000
+95
+No. 2
+1050
+625
+wider
+No. 3 and Stud
+725
+1,500,000
+850
+375
+675
+95
+625
+1750
+1500
+1000
+1,800,000
+95
+1500
+Appearance
+625

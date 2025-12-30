@@ -1,0 +1,189 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Die Hard Analysis Pipeline - Strands-native Step Functions workflow
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+  
+  ModelTier:
+    Type: String
+    Default: sonnet
+    AllowedValues:
+      - haiku
+      - sonnet
+      - opus
+    Description: Model tier for Strands agent summarization
+  
+  MapMaxConcurrency:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    MaxValue: 40
+    Description: Maximum concurrent scene processing in Map state
+
+Globals:
+  Function:
+    Timeout: 300
+    MemorySize: 512
+    Runtime: python3.11
+    Environment:
+      Variables:
+        ENVIRONMENT: !Ref Environment
+        MODEL_TIER: !Ref ModelTier
+        S3_BUCKET: !Ref ArtifactsBucket
+
+Resources:
+  # S3 Bucket for artifacts
+  ArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub die-hard-analysis-${Environment}-${AWS::AccountId}
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  # Lambda: Split Scenes (deterministic, no LLM)
+  SplitScenesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub die-hard-split-scenes-${Environment}
+      CodeUri: ../src/
+      Handler: diehard_pipeline.handlers.split_handler.lambda_handler
+      Description: Parse screenplay into scene units
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ArtifactsBucket
+        - S3WritePolicy:
+            BucketName: !Ref ArtifactsBucket
+
+  # Lambda: Format Scene Markdown (deterministic, no LLM)
+  FormatSceneFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub die-hard-format-scene-${Environment}
+      CodeUri: ../src/
+      Handler: diehard_pipeline.handlers.format_handler.lambda_handler
+      Description: Generate Markdown for a scene
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ArtifactsBucket
+        - S3WritePolicy:
+            BucketName: !Ref ArtifactsBucket
+
+  # Lambda: Check Idempotency (deterministic, no LLM)
+  CheckIdempotencyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub die-hard-check-idempotency-${Environment}
+      CodeUri: ../src/
+      Handler: diehard_pipeline.handlers.idempotency_handler.lambda_handler
+      Description: Check if summary exists and is valid before Strands invocation
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ArtifactsBucket
+
+  # Lambda: Summarize Scene (STRANDS AGENT - calls Bedrock)
+  SummarizeSceneFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub die-hard-summarize-scene-${Environment}
+      CodeUri: ../src/
+      Handler: diehard_pipeline.handlers.summarize_handler.lambda_handler
+      Description: "=== STRANDS AGENT === Invoke Strands agent for scene summarization"
+      Timeout: 900
+      MemorySize: 1024
+      Environment:
+        Variables:
+          MODEL_TIER: !Ref ModelTier
+          # Strands agent uses inference profiles from config.py
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ArtifactsBucket
+        - S3WritePolicy:
+            BucketName: !Ref ArtifactsBucket
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource:
+                # Cross-region inference profiles (CRIS) for Claude models
+                - !Sub "arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*"
+                - "arn:aws:bedrock:*::foundation-model/anthropic.claude-*"
+
+  # Lambda: Write Artifacts (deterministic, no LLM)
+  WriteArtifactsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub die-hard-write-artifacts-${Environment}
+      CodeUri: ../src/
+      Handler: diehard_pipeline.handlers.write_artifacts_handler.lambda_handler
+      Description: Write final artifacts after summarization
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ArtifactsBucket
+        - S3WritePolicy:
+            BucketName: !Ref ArtifactsBucket
+
+  # Lambda: Build Rollup (deterministic, no LLM)
+  BuildRollupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub die-hard-build-rollup-${Environment}
+      CodeUri: ../src/
+      Handler: diehard_pipeline.handlers.rollup_handler.lambda_handler
+      Description: Build script_index.json with aggregate stats
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref ArtifactsBucket
+        - S3WritePolicy:
+            BucketName: !Ref ArtifactsBucket
+
+  # Step Functions State Machine
+  ProcessingStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub die-hard-pipeline-${Environment}
+      DefinitionUri: statemachine.asl.json
+      DefinitionSubstitutions:
+        SplitScenesFunctionArn: !GetAtt SplitScenesFunction.Arn
+        FormatSceneFunctionArn: !GetAtt FormatSceneFunction.Arn
+        CheckIdempotencyFunctionArn: !GetAtt CheckIdempotencyFunction.Arn
+        SummarizeSceneFunctionArn: !GetAtt SummarizeSceneFunction.Arn
+        WriteArtifactsFunctionArn: !GetAtt WriteArtifactsFunction.Arn
+        BuildRollupFunctionArn: !GetAtt BuildRollupFunction.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref SplitScenesFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref FormatSceneFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref CheckIdempotencyFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref SummarizeSceneFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref WriteArtifactsFunction
+        - LambdaInvokePolicy:
+            FunctionName: !Ref BuildRollupFunction
+
+Outputs:
+  ArtifactsBucket:
+    Description: S3 bucket for pipeline artifacts
+    Value: !Ref ArtifactsBucket
+  
+  StateMachineArn:
+    Description: ARN of the processing state machine
+    Value: !Ref ProcessingStateMachine
+  
+  SummarizeSceneFunctionArn:
+    Description: ARN of the Strands agent Lambda (for debugging/testing)
+    Value: !GetAtt SummarizeSceneFunction.Arn

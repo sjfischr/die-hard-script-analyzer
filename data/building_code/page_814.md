@@ -1,0 +1,47 @@
+# Page 814
+
+1988 EDITION
+54-1
+300
+250
+200
+150
+100
+MAXIMUM GLASS AREA-SQ. FT.
+3/4 in.
+80
+in.
+5/8in.
+60
+1/2in.
+50
+3/8 in.
+/91/91/9
+40
+1/4in.
+30
+3/16 in. 3/16 5/32 in in.
+25
+2014
+DS LAMI 1157 SS (.085") 102"
+20
+15
+10
+8
+6
+15
+20
+30
+150
+40
+50
+80
+60
+200
+100
+10
+DESIGN WIND PRESSURE FROM SECTION 2311-POUNDS PER
+SQUARE FOOT
+GRAPH NO. 54-1-MAXIMUM ALLOWABLE AREA OF GLASS1
+¹Applicable for ratios of width-to-length of 1:1 to 5:1. Design Factor = 2.5
+791

@@ -1,0 +1,269 @@
+# Page 323
+
+TABLE NO. 25-A-1-ALLOWABLE UNIT STRESSES-STRUCTURAL LUMBER-(Continued)
+Allowable Unit Stresses for Structural Lumber-VISUAL GRADING
+25-A-1
+300
+(Normal loading. See also Section 2504.)
+ALLOWABLE UNIT STRESSES IN POUNDS PER SQUARE INCH
+EXTREME FIBER IN
+BENDING Fb
+U.B.C. STDS.
+UNDER
+MODULUS OF
+Tension
+Compression
+Compression
+SPECIES AND
+SIZE CLASSI-
+Single-
+WHICH
+Repetitive-
+Parallel to
+ELASTICITY
+Horizontal
+Perpendicular
+Parallel to
+COMMERCIAL GRADE
+FICATION
+GRADED
+member Uses
+Grain Ft
+member Uses
+Shear Fv
+to Grain Fc-21
+Grain Fc
+E 21
+Dense Standard Decking
+2" to 4"
+2000
+2300
+1,800,000
+660
+1150
+100
+1450
+Select Decking
+thick
+1400
+1650
+825
+90
+1,600,000
+975
+565
+2" and wider
+Dense Select Decking
+1650
+1900
+1,600,000
+975
+660
+90
+1150
+Commercial Decking
+Decking
+1650
+1400
+1,600,000
+825
+90
+975
+565
+Dense Commercial
+25-6
+Decking
+1650
+Decking
+1900
+(See foot-
+1,600,000
+90
+975
+660
+1150
+notes 3,
+2" to 4"
+Dense Structural 86
+2600
+3000
+1750
+1,800,000
+155
+2000
+660
+4, 9, 13,
+Dense Structural 72
+thick
+2550
+2200
+660
+1,800,000
+1450
+1650
+130
+15, 16, 17,
+Dense Structural 65
+2000
+2800
+1,800,000
+1300
+660
+115
+1500
+18 and 19)
+KD-19 or S-Dry
+Industrial 86
+1,700,000
+2250
+2600
+155
+1500
+1700
+415
+Dense Ind. 86
+2600
+3000
+1,800,000
+2000
+1750
+155
+475
+1" to 4" thick
+Industrial 72
+2200
+1900
+1,700,000
+1250
+1400
+415
+130
+Dense Ind. 72
+2550
+2200
+1,800,000
+1450
+130
+475
+1650
+Industrial 65
+1700
+1950
+1,700,000
+115
+1100
+1250
+415
+UNIFORM BUILDING CODE
+Dense Ind. 65
+2000
+2300
+115
+1300
+1,800,000
+1500
+475
+SOUTHERN PINE (Surfaced green. Used any condition.)
+Select Structural
+1850
+1600
+1,500,000
+925
+375
+95
+1050
+Dense Select Structural
+1850
+1100
+2150
+1200
+1,600,000
+95
+440
+No. 1
+21/2" to 4"
+800
+1,500,000
+1350
+1550
+825
+95
+375
+No. 1 Dense
+thick
+1600
+1,600,000
+1800
+925
+440
+95
+950
+No. 2
+21/2" to 4"
+1300
+1150
+650
+675
+1,400,000
+85
+375
+No. 2 Dense
+wide
+1350
+1,400,000
+1500
+775
+85
+750
+440
+No. 3
+625
+375
+1,200,000
+725
+400
+375
+85
+No. 3 Dense
+1,300,000
+850
+425
+450
+725
+85
+440
+Stud
+625
+725
+1,200,000
+400
+375
+375
+85
+21/2" to 4"
+Construction
+825
+925
+725
+475
+1,200,000
+375
+95
+Standard
+thick
+525
+275
+475
+1,200,000
+600
+85
+375
+4" wide
+Utility
+259
+200
+1,200,000
+125
+85
+375
+400

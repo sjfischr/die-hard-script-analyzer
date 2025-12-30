@@ -1,0 +1,205 @@
+# Page 375
+
+25-K-1
+352
+TABLE NO. 25-K-1-ALLOWABLE SHEAR FOR WIND OR SEISMIC FORCES IN POUNDS PER FOOT FOR
+PLYWOOD SHEAR WALLS WITH FRAMING OF DOUGLAS FIR-LARCH OR SOUTHERN PINE1 4
+PLYWOOD APPLIED OVER 1/2-INCH
+MINIMUM
+MINIMUM
+GYPSUM SHEATHING
+PLYWOOD APPLIED DIRECT TO FRAMING
+NOMINAL
+NAIL SIZE
+NAIL
+NAIL SIZE
+Nail Spacing at Plywood Panel Edges
+Nail Spacing at Plywood Panel Edges
+PLYWOOD
+PENETRA-
+(Common
+(Common
+THICK-
+TION IN
+or
+or
+NESS
+Galvanized
+FRAMING
+Galvanized
+PLYWOOD GRADE
+(Inches)
+22
+Box)
+(Inches)
+Box)
+3
+4
+6
+4
+3
+22
+6
+5/16
+510
+390
+300
+510
+8d
+200
+1½
+300
+390
+200
+6d
+3/8
+730²
+6103
+550
+280
+3603
+430
+10d5
+4603
+1½
+230³
+8d
+STRUCTURAL I
+¹⁵/₃₂
+730
+430
+550
+280
+730
+1½
+10d5
+430
+550
+8d
+280
+¹⁵/₃₂
+15/8
+870
+510
+10d5
+665
+340
+-
+I
+-
+-
+-
+5/16
+C-D, C-C
+11/4
+450
+350
+450
+270
+180
+350
+270
+180
+6d
+8d
+STRUCTURAL
+3/8
+390
+300
+200
+300
+510
+1½
+6d
+8d
+510
+390
+200
+II, plywood panel
+3/8
+640
+320³
+5303
+490
+380
+260
+siding and other
+10d5
+410³
+1½
+8d
+220³
+grades covered in
+15/32
+640
+640
+380
+260
+10d5
+380
+490
+490
+1½
+8d
+260
+U.B.C. Standard
+15/32
+UNIFORM BUILDING CODE
+No. 25-9.
+15/8
+770
+460
+10d5
+600
+310
+--
+-
+-
+-
+-
+19/32
+870
+665
+10d5
+510
+15/8
+340
+-
+---
+-
+-
+-
+NAIL SIZE
+NAIL SIZE
+(Galvanized
+(Galvanized
+Casing)
+Casing)
+Plywood panel
+360
+8d
+5/16
+275
+140
+210
+210
+360
+11/4
+140
+275
+6d
+siding in grades
+covered in U.B.C.
+Standard No. 25-9
+3/8
+310
+10d⁵
+410
+240
+160
+3403
+260³
+200³
+1½
+130³
+8d

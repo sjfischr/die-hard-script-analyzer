@@ -1,0 +1,74 @@
+{
+  "script_name": "die-hard-script",
+  "source": "data\\die-hard-script.txt",
+  "generated_at": "2025-12-29T20:01:05.467279+00:00",
+  "scene_count": 3,
+  "scenes": [
+    {
+      "scene_id": "S0001",
+      "heading": "2       INT. 747 - PASSENGERS - SAME                           2",
+      "scene_hash": "7e41dcebe6b927ae15df7f69c29bc437a6428f7cf5239ed6afb9946ee329b771",
+      "char_range": [
+        2034,
+        5580
+      ],
+      "paths": {
+        "scene_md": "scenes/S0001/scene.md",
+        "summary_json": "scenes/S0001/summary.json",
+        "vision_json": "scenes/S0001/vision.json"
+      },
+      "flags": {
+        "needs_vision": null,
+        "damage_level": null
+      }
+    },
+    {
+      "scene_id": "S0002",
+      "heading": "4       INT. THE NAKATOMI BUILDING (LOS ANGELES) - EVENING     4",
+      "scene_hash": "f8dbd2b81fbfd280443f8ba10dc00b1f50ae8f9d5df28089a27e5860f53cc399",
+      "char_range": [
+        5580,
+        8478
+      ],
+      "paths": {
+        "scene_md": "scenes/S0002/scene.md",
+        "summary_json": "scenes/S0002/summary.json",
+        "vision_json": "scenes/S0002/vision.json"
+      },
+      "flags": {
+        "needs_vision": null,
+        "damage_level": null
+      }
+    },
+    {
+      "scene_id": "S0003",
+      "heading": "6       INT. NICE HOUSE IN SANTA MONICA                        6",
+      "scene_hash": "b426b582d8d10be0f6f68e0fb0a2c88467f85684b17635a0575887107db87075",
+      "char_range": [
+        8478,
+        11435
+      ],
+      "paths": {
+        "scene_md": "scenes/S0003/scene.md",
+        "summary_json": "scenes/S0003/summary.json",
+        "vision_json": "scenes/S0003/vision.json"
+      },
+      "flags": {
+        "needs_vision": null,
+        "damage_level": null
+      }
+    }
+  ],
+  "stats": {
+    "needs_vision_count": 0,
+    "damage_levels": {
+      "none": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "severe": 0
+    },
+    "processed_count": 0,
+    "unprocessed_count": 3
+  }
+}

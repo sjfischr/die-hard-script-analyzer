@@ -1,0 +1,265 @@
+{
+  "Comment": "Die Hard Screenplay Analysis Pipeline - Strands-native Step Functions workflow",
+  "StartAt": "SplitScenes",
+  "States": {
+    "SplitScenes": {
+      "Type": "Task",
+      "Comment": "Parse screenplay into scene units (deterministic, no LLM)",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SplitScenesFunctionArn}",
+        "Payload": {
+          "script_name.$": "$.script_name",
+          "s3_input_key.$": "$.s3_input_key",
+          "s3_output_prefix.$": "$.s3_output_prefix"
+        }
+      },
+      "ResultPath": "$.split_result",
+      "ResultSelector": {
+        "scene_count.$": "$.Payload.scene_count",
+        "scenes_jsonl_key.$": "$.Payload.scenes_jsonl_key",
+        "scene_ids.$": "$.Payload.scene_ids"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "ProcessScenes"
+    },
+
+    "ProcessScenes": {
+      "Type": "Map",
+      "Comment": "Process each scene in parallel with configurable concurrency",
+      "ItemsPath": "$.split_result.scene_ids",
+      "MaxConcurrency": 10,
+      "Parameters": {
+        "scene_id.$": "$$.Map.Item.Value",
+        "script_name.$": "$.script_name",
+        "s3_output_prefix.$": "$.s3_output_prefix",
+        "model_tier.$": "$.model_tier",
+        "force_reprocess.$": "$.force_reprocess"
+      },
+      "Iterator": {
+        "StartAt": "FormatMarkdown",
+        "States": {
+          "FormatMarkdown": {
+            "Type": "Task",
+            "Comment": "Generate Markdown for this scene (deterministic, no LLM)",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${FormatSceneFunctionArn}",
+              "Payload": {
+                "scene_id.$": "$.scene_id",
+                "script_name.$": "$.script_name",
+                "s3_output_prefix.$": "$.s3_output_prefix"
+              }
+            },
+            "ResultPath": "$.format_result",
+            "ResultSelector": {
+              "markdown_key.$": "$.Payload.markdown_key",
+              "scene_hash.$": "$.Payload.scene_hash"
+            },
+            "Retry": [
+              {
+                "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
+            "Next": "CheckIdempotency"
+          },
+
+          "CheckIdempotency": {
+            "Type": "Task",
+            "Comment": "Check if summary already exists and is valid (hash + schema validation)",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${CheckIdempotencyFunctionArn}",
+              "Payload": {
+                "scene_id.$": "$.scene_id",
+                "script_name.$": "$.script_name",
+                "s3_output_prefix.$": "$.s3_output_prefix",
+                "current_hash.$": "$.format_result.scene_hash",
+                "force_reprocess.$": "$.force_reprocess"
+              }
+            },
+            "ResultPath": "$.idempotency_result",
+            "ResultSelector": {
+              "should_skip.$": "$.Payload.should_skip",
+              "reason.$": "$.Payload.reason",
+              "existing_summary_key.$": "$.Payload.existing_summary_key"
+            },
+            "Retry": [
+              {
+                "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
+            "Next": "ShouldSummarize"
+          },
+
+          "ShouldSummarize": {
+            "Type": "Choice",
+            "Comment": "Skip summarization if valid summary exists and hash matches",
+            "Choices": [
+              {
+                "Variable": "$.idempotency_result.should_skip",
+                "BooleanEquals": true,
+                "Next": "SkipSummarization"
+              }
+            ],
+            "Default": "SummarizeScene"
+          },
+
+          "SkipSummarization": {
+            "Type": "Pass",
+            "Comment": "Summary already exists and is valid - skip Strands agent call",
+            "Result": {
+              "skipped": true,
+              "reason": "Valid summary exists with matching hash"
+            },
+            "ResultPath": "$.summarize_result",
+            "Next": "WriteArtifacts"
+          },
+
+          "SummarizeScene": {
+            "Type": "Task",
+            "Comment": "=== STRANDS AGENT INVOCATION === Invoke Strands agent for scene summarization via Bedrock",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${SummarizeSceneFunctionArn}",
+              "Payload": {
+                "scene_id.$": "$.scene_id",
+                "script_name.$": "$.script_name",
+                "s3_output_prefix.$": "$.s3_output_prefix",
+                "markdown_key.$": "$.format_result.markdown_key",
+                "model_tier.$": "$.model_tier"
+              }
+            },
+            "ResultPath": "$.summarize_result",
+            "ResultSelector": {
+              "skipped": false,
+              "summary_key.$": "$.Payload.summary_key",
+              "model_used.$": "$.Payload.model_used",
+              "tokens_used.$": "$.Payload.tokens_used"
+            },
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "Bedrock.ThrottlingException",
+                  "Bedrock.ServiceUnavailableException",
+                  "Lambda.TooManyRequestsException"
+                ],
+                "IntervalSeconds": 5,
+                "MaxAttempts": 5,
+                "BackoffRate": 2,
+                "Comment": "Retry on Bedrock throttling with exponential backoff"
+              },
+              {
+                "ErrorEquals": ["Lambda.ServiceException"],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": ["States.ALL"],
+                "ResultPath": "$.error",
+                "Next": "HandleSummarizeError"
+              }
+            ],
+            "Next": "WriteArtifacts"
+          },
+
+          "HandleSummarizeError": {
+            "Type": "Pass",
+            "Comment": "Capture error details for this scene without failing entire pipeline",
+            "Parameters": {
+              "scene_id.$": "$.scene_id",
+              "error.$": "$.error",
+              "status": "failed"
+            },
+            "ResultPath": "$.summarize_result",
+            "Next": "WriteArtifacts"
+          },
+
+          "WriteArtifacts": {
+            "Type": "Task",
+            "Comment": "Write final artifacts (summary.json, update scene metadata)",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${WriteArtifactsFunctionArn}",
+              "Payload": {
+                "scene_id.$": "$.scene_id",
+                "script_name.$": "$.script_name",
+                "s3_output_prefix.$": "$.s3_output_prefix",
+                "summarize_result.$": "$.summarize_result",
+                "format_result.$": "$.format_result"
+              }
+            },
+            "ResultPath": "$.write_result",
+            "ResultSelector": {
+              "scene_id.$": "$.Payload.scene_id",
+              "status.$": "$.Payload.status",
+              "artifacts.$": "$.Payload.artifacts"
+            },
+            "Retry": [
+              {
+                "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.scene_results",
+      "Next": "BuildRollup"
+    },
+
+    "BuildRollup": {
+      "Type": "Task",
+      "Comment": "Build script_index.json with aggregate stats (deterministic, no LLM)",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${BuildRollupFunctionArn}",
+        "Payload": {
+          "script_name.$": "$.script_name",
+          "s3_output_prefix.$": "$.s3_output_prefix",
+          "scene_results.$": "$.scene_results"
+        }
+      },
+      "ResultPath": "$.rollup_result",
+      "ResultSelector": {
+        "script_index_key.$": "$.Payload.script_index_key",
+        "total_scenes.$": "$.Payload.total_scenes",
+        "processed_scenes.$": "$.Payload.processed_scenes",
+        "vision_flagged.$": "$.Payload.vision_flagged"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "PipelineComplete"
+    },
+
+    "PipelineComplete": {
+      "Type": "Succeed",
+      "Comment": "Pipeline completed successfully"
+    }
+  }
+}

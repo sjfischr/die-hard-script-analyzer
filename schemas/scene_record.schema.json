@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scene_record.schema.json",
+  "title": "Scene Record",
+  "description": "A single scene extracted from a screenplay (used in scenes.jsonl)",
+  "type": "object",
+  "required": [
+    "scene_id",
+    "heading",
+    "location_type",
+    "location",
+    "time",
+    "start_char",
+    "end_char",
+    "raw_text",
+    "scene_hash"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "pattern": "^S[0-9]{4}$",
+      "description": "Scene identifier (e.g., S0001)"
+    },
+    "heading": {
+      "type": "string",
+      "description": "Full scene heading/slug line"
+    },
+    "location_type": {
+      "type": "string",
+      "enum": ["INT", "EXT", "INT/EXT", "I/E", "UNKNOWN"],
+      "description": "Interior/Exterior designation"
+    },
+    "location": {
+      "type": "string",
+      "description": "Location name from the heading"
+    },
+    "time": {
+      "type": "string",
+      "description": "Time of day (DAY, NIGHT, CONTINUOUS, etc.)"
+    },
+    "start_char": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Starting character offset in source file"
+    },
+    "end_char": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Ending character offset in source file"
+    },
+    "raw_text": {
+      "type": "string",
+      "description": "Raw scene text including heading"
+    },
+    "scene_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 hash of normalized raw text"
+    }
+  },
+  "additionalProperties": false
+}

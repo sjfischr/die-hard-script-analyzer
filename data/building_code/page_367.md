@@ -1,0 +1,147 @@
+# Page 367
+
+344
+25-F
+TABLE NO. 25-F-HOLDING POWER OF BOLTS1 24 FOR DOUGLAS FIR-LARCH, CALIFORNIA REDWOOD (CLOSE GRAIN)
+AND SOUTHERN PINE
+(See U.B.C. Standard No. 25-17 where members are not of equal size and for values in other species.)
+p = Safe loads parallel to grain in pounds
+q = Safe loads perpendicular to grain in pounds
+Length of Bolt in
+DIAMETER OF BOLT (IN INCHES)
+Main Wood Member³
+11/4
+1 1/s
+11/2
+3/8
+1
+5/8
+7/8
+1/2
+3/4
+(In Inches)
+Single p
+945
+830
+710
+470
+590
+325
+Shear q
+325
+300
+270
+215
+245
+185
+1½
+Double p
+650
+1660
+1890
+940
+1420
+1180
+Shear q
+650
+370
+600
+540
+490
+430
+Single p
+1370
+630
+1575
+910
+1155
+Shear q
+540
+495
+450
+360
+405
+2½
+Double p
+3150
+710
+2740
+2310
+1260
+1820
+Shear q
+620
+990
+810
+1080
+720
+900
+Single p
+2740
+3305
+2455
+2135
+1790
+1400
+990
+UNIFORM BUILDING CODE
+Shear q
+895
+825
+1020
+695
+760
+630
+565
+3½
+Double p
+6610
+5480
+710
+4270
+4910
+3580
+1270
+2800
+1980
+Shear q
+1780
+2040
+640
+1650
+1520
+1390
+1130
+1260
+980
+Single p
+3820
+4975
+3190
+2535
+1950
+Shear q
+1395
+1300
+1605
+1090
+1190
+5½
+Double p
+7640
+9950
+6380
+5070
+3900
+2860
+1990
+1270
+Shear q
+2790
+3210
+2600
+2380
+2180
+930
+1880
+1410

@@ -1,0 +1,166 @@
+# Page 359
+
+25-C-1
+FOOTNOTES FOR TABLE NO. 25-C-1-(Continued)
+336
+slopes of grain: Values of Fᵇₓₓ in column 5 are for members of two laminations to 15 inches in depth without tension laminations, and values in
+Column 6 are for members of four or more laminations with tension laminations.
+BENDING ABOUT THE
+COMP.
+TENSION
+COMP.
+BENDING ABOUT THE Y-Y AXIS Fbyy
+X-X AXIS Fbxx
+PARALLEL
+PARALLEL
+PARALLEL
+TO GRAIN (F)
+SLOPE OF
+COMB.
+TO GRAIN (Ft)
+TO GRAIN (F)
+20R3
+NO.
+2 OR MORE
+GRAIN
+2 Lams
+4 OR MORE
+4 or More
+4 or More
+LAMS
+LAMS
+LAMS
+to 15 in.
+Lams
+2 Lams
+Lams
+3 Lams
+psi
+psi
+psi
+psi
+psi
+psi
+psi
+psi
+5
+2
+1
+4
+6
+9
+7
+8
+3
+47
+1200
+1900
+1600
+1150
+1400
+1750
+1300
+1550
+1400
+1600
+48
+1350
+1900
+2200
+1500
+2000
+1800
+1.12
+49
+1300
+1750
+1450
+1900
+2100
+1500
+1950
+1750
+50
+1550
+1700
+2400
+2200
+2100
+2300
+1750
+2100
+47
+1150
+1150
+1700
+1400
+1600
+1750
+1300
+1550
+1600
+1350
+48
+1350
+2000
+1900
+1800
+2000
+1500
+1.10
+UNIFORM BUILDING CODE
+49
+1150
+1450
+1550
+1700
+1850
+1500
+1850
+1750
+1350
+50
+1700
+1800
+2100
+2000
+2100
+1750
+2100
+47
+1000
+1150
+1350
+1500
+1600
+1600
+1300
+1550
+48
+1150
+1350
+1600
+1750
+1850
+1850
+1500
+1800
+1.8
+49
+-
+-
+--
+-
+-
+-
+-
+-
+50
+-
+-
+-
+-
+-
+-
+|
+|

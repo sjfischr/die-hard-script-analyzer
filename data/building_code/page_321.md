@@ -1,0 +1,232 @@
+# Page 321
+
+25-A-1
+TABLE NO. 25-A-1-ALLOWABLE UNIT STRESSES-STRUCTURAL LUMBER-(Continued)
+298
+Allowable Unit Stresses for Structural Lumber-VISUAL GRADING
+(Normal loading. See also Section 2504)
+ALLOWABLE UNIT STRESSES IN POUNDS PER SQUARE INCH
+EXTREME FIBER IN
+BENDING Fb
+Compres-
+Compres-
+U.B.C. STDS
+MODULUS
+sion per-
+sion
+Tension
+Single-
+UNDER
+OF
+Parallel
+pendicular
+Horizontal
+Repetitive-
+SIZE
+Parallel
+member
+SPECIES AND
+WHICH
+ELASTICITY
+to Grain
+Shear
+to Grain
+CLASSIFI-
+member
+to Grain
+GRADED
+COMMERCIAL GRADE
+E 21
+Fᵥ
+CATION
+Fc1 21
+Fc
+Uses
+Uses
+F1
+SOUTHERN PINE (Surfaced at 15% moisture content, K.D. Used at 15% max. m.c.)
+565
+Select Structural
+1,800,000
+1250
+2150
+105
+1800
+2500
+660
+Dense Select Structural
+1,900,000
+1500
+2500
+105
+2100
+2900
+565
+No. 1
+1,800,000
+1050
+1850
+1450
+105
+2100
+660
+No. 1 Dense
+1,900,000
+2" to 4"
+1250
+2150
+1700
+105
+2450
+No. 2
+565
+1,600,000
+thick
+900
+95
+1550
+1150
+1750
+No. 2 Dense
+660
+2" to 4"
+1,700,000
+1050
+95
+1800
+1350
+2050
+No. 3
+1,500,000
+565
+wide
+850
+675
+95
+500
+975
+No. 3 Dense
+1,500,000
+660
+800
+1000
+575
+95
+1150
+Stud
+1,500,000
+500
+565
+850
+95
+675
+975
+25-6
+(See footnotes
+3, 4, 9, 13,
+1,500,000
+2" to 4"
+Construction
+565
+1300
+1100
+1250
+650
+105
+UNIFORM BUILDING CODE
+15, 16,
+1,500,000
+Standard
+thick
+1050
+565
+625
+725
+375
+95
+1,500,000
+4" wide
+Utility
+18 and 19)
+675
+300
+275
+565
+175
+95
+565
+Select Structural
+1,800,000
+2150
+1600
+1200
+1850
+95
+Dense Select Structural
+660
+1,900,000
+1850
+2500
+1450
+2200
+95
+565
+No. 1
+1,800,000
+1450
+1850
+1050
+1600
+95
+No. 1 Dense
+660
+1,900,000
+2" to 4"
+1700
+2150
+1250
+1850
+95
+No. 2
+565
+1,600,000
+thick
+1200
+1500
+1300
+675
+95
+No. 2 Dense
+5" and
+1,700,000
+660
+1400
+1750
+1550
+800
+95
+No. 3
+1,500,000
+725
+wider
+875
+565
+400
+750
+95
+No. 3 Dense
+1,500,000
+850
+1000
+450
+660
+875
+95
+Stud
+1,500,000
+725
+900
+400
+800
+95
+565

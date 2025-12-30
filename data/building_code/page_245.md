@@ -1,0 +1,91 @@
+# Page 245
+
+24-E, 24-F
+UNIFORM BUILDING CODE
+TABLE NO. 24-E-ALLOWABLE SHEAR, Bv, ON BENT BAR ANCHOR BOLTS
+FOR CLAY AND CONCRETE MASONRY, pounds¹ 2
+BENT BAR ANCHOR BOLT DIAMETER, inches
+I'm
+1
+7/8
+(psi)
+11/8
+3/8
+5/8
+3/4
+1/2
+2170
+1500
+2050
+480
+1330
+850
+1920
+1780
+480
+2150
+850
+2010
+1800
+2280
+1860
+1330
+2340
+2060
+480
+2200
+850
+2000
+1330
+1900
+2330
+480
+2470
+850
+2500
+2180
+1330
+1900
+2440
+2590
+480
+2280
+3000
+850
+1330
+1900
+2620
+480
+2450
+2780
+850
+4000
+1330
+1900
+2770
+480
+2590
+850
+2940
+1330
+1900
+5000
+480
+2900
+850
+3080
+6000
+2600
+1900
+1330
+Values are for bolts of at least A 307 quality. Bolts shall be those specified in Section 2406
+(h) 1 A.
+²Values shown are for work with or without special inspection.
+TABLE NO. 24-F-MINIMUM DIAMETERS OF BEND
+MINIMUM DIAMETER
+BAR SIZE
+6 bar diameters
+No. 3 through No. 8
+8 bar diameters
+No. 9 through No. 11
+222

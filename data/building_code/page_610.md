@@ -1,0 +1,151 @@
+# Page 610
+
+28-A, 28-B
+1988 EDITION
+TABLE NO. 28-A
+ALLOWABLE STRESSES FOR RIVETS
+ALLOWABLE
+MINIMUM
+EXPECTED
+SHEAR
+DESIGNATION
+DESIGNATION
+STRESS ON
+SHEAR
+AFTER
+DRIVING
+BEFORE
+EFFECTIVE
+STRENGTH
+PROCEDURE
+DRIVING
+AREA ksi
+ksi
+DRIVING
+Cold, as received
+1100-F
+9.5
+1100-H14
+4
+Cold, as received
+2017-T3
+2017-T4
+14.5
+34
+Cold, as received
+2117-T3
+2117-T4
+12
+29
+Cold, as received
+5056-H321
+11
+26
+5056-H32
+Cold, as received
+8.5
+6053-T61
+6053-T61
+20
+9
+Hot, 990° to
+6061-T43
+6061-T4
+21
+1050° F.
+11'
+Cold, as received
+6061-T6
+6061-T6
+26
+ALLOWABLE STRESSES FOR BOLTS
+ALLOWABLE² SHEAR
+ALLOWABLE
+TENSILE STRESS
+STRESS ON
+MINIMUM
+ON ROOT AREA
+EFFECTIVE
+EXPECTED SHEAR
+ALLOY AND
+ksi
+AREA ksi
+STRENGTH ksi
+TEMPER
+26
+2024-T4
+37
+16
+18
+27
+6061-T6
+12
+28
+7075-T73
+17
+40
+¹Also applies to 6061-T6 pins.
+²Values apply to either turned bolts or unfinished bolts in holes not more than
+1/16 inch oversized.
+TABLE NO. 28-B
+ALLOWABLE SHEAR STRESSES IN FILLET WELDS-ksi
+(Shear Stress is Considered to Equal to the Load Divided
+by the Throat Area)
+5356
+5556
+4043
+5554
+1100
+FILLER ALLOY
+Parent Alloy
+o
+o
+4.8
+3.2
+1100
+o
+o
+5
+3003
+3.2
+8
+Alclad 3004
+7
+5
+o
+7
+0
+5
+5052
+o
+8.5
+o
+o
+o
+5083
+8.5
+7
+o
+5086
+o
+8.5
+7
+o
+5454
+0
+8.5
+o
+o
+0
+5456
+8.5
+5 5
+7
+0
+6061
+6.5
+6.5
+o
+6063
+*Not permitted.
+587

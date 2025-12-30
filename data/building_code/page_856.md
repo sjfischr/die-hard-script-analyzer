@@ -1,0 +1,67 @@
+# Page 856
+
+832
+APPENDIX
+TABLE NO. A-11-A-BASIC ALLOWABLE AREA FOR A GROUP M, DIVISION 3 OCCUPANCY, ONE STORY IN HEIGHT
+AND MAXIMUM HEIGHT OF SUCH OCCUPANCY
+I
+V
+III and IV
+II
+One-Hour
+F-R
+N
+One-Hour
+One-Hour
+N
+N
+or Type IV
+ALLOWABLE AREA1
+Unlimited
+60,000
+12,000¹
+27,100
+21,100
+18,000
+27,100
+18,000
+MAXIMUM HEIGHT IN STORIES2
+Unlimited
+12
+2
+3
+4
+2
+2
+4
+'See Section 1108 for unlimited area under certain conditions.
+2For maximum height in feet, see Chapter 5, Table No. 5-D.
+UNIFORM BUILDING CODE
+TABLE NO. A-11-B-REQUIRED SEPARATIONS BETWEEN GROUP M, DIVISION 3 AND OTHER OCCUPANCIES
+(In Hours)
+M
+Occupancy
+R-3
+B-3
+B-2
+A
+B-4
+E
+B-1
+H¹
+I
+R-1
+Rating
+N
+1
+4
+4
+1
+4
+1
+4
+1
+1
+4
+-
+¹See Chapter 9 for Group H, Division 1 Occupancies.

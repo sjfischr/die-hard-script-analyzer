@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "script_index.schema.json",
+  "title": "Script Index",
+  "description": "Navigable index and rollup for a processed screenplay",
+  "type": "object",
+  "required": [
+    "script_name",
+    "source",
+    "scene_count",
+    "scenes",
+    "stats"
+  ],
+  "properties": {
+    "script_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Name identifier for the script"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the source screenplay file"
+    },
+    "generated_at": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the index was generated"
+    },
+    "scene_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of scenes"
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scene_id", "heading", "scene_hash", "char_range", "paths", "flags"],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "pattern": "^S[0-9]{4}$",
+            "description": "Scene identifier (e.g., S0001)"
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Scene heading/slug line"
+          },
+          "scene_hash": {
+            "type": "string",
+            "minLength": 1,
+            "description": "SHA-256 hash of scene content"
+          },
+          "char_range": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Character range [start, end] in source - exactly 2 integers"
+          },
+          "paths": {
+            "type": "object",
+            "required": ["scene_md", "summary_json"],
+            "properties": {
+              "scene_md": { "type": "string", "minLength": 1 },
+              "summary_json": { "type": "string", "minLength": 1 },
+              "vision_json": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "needs_vision": { "type": ["boolean", "null"] },
+              "damage_level": { 
+                "type": ["string", "null"],
+                "enum": ["none", "low", "moderate", "high", "severe", null]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "List of all scenes with metadata"
+    },
+    "stats": {
+      "type": "object",
+      "required": ["needs_vision_count", "damage_levels", "processed_count", "unprocessed_count"],
+      "properties": {
+        "needs_vision_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "damage_levels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Count of scenes per damage level"
+        },
+        "processed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unprocessed_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "description": "Aggregate statistics"
+    }
+  },
+  "additionalProperties": false
+}
