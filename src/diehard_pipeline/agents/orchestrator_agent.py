@@ -322,16 +322,31 @@ The report should be thorough but readable - target 15-25 pages equivalent.
     if verbose:
         print("✓ Synthesis complete")
     
-    return response.message if hasattr(response, 'message') else str(response)
+    # Extract the text content from the response
+    # Strands Agent returns an object with message attribute that may be dict or have content
+    if hasattr(response, 'message'):
+        msg = response.message
+        if isinstance(msg, str):
+            return msg
+        elif isinstance(msg, dict):
+            # Try common keys for content
+            return msg.get('content', msg.get('text', str(msg)))
+        else:
+            return str(msg)
+    else:
+        return str(response)
 
 
 def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> str:
     """Run the complete forensic analysis pipeline.
     
     This is the main entry point that:
-    1. Runs all 5 specialist agents
+    1. Runs all 5 specialist agents (saves intermediate results)
     2. Synthesizes their reports with the orchestrator
-    3. Optionally saves the final report
+    3. Saves the final report
+    
+    Intermediate results are saved to reports/intermediate/ to prevent
+    data loss if synthesis fails.
     
     Args:
         verbose: If True, print progress messages
@@ -341,12 +356,21 @@ def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> 
         Final forensic report as markdown string
     """
     start_time = datetime.now(timezone.utc)
+    timestamp = start_time.strftime('%Y%m%d_%H%M%S')
+    
+    # Set up intermediate output directory
+    if output_path:
+        intermediate_dir = Path(output_path).parent / "intermediate" / timestamp
+    else:
+        intermediate_dir = Path("reports") / "intermediate" / timestamp
+    intermediate_dir.mkdir(parents=True, exist_ok=True)
     
     if verbose:
         print("="*70)
         print("NAKATOMI PLAZA FORENSIC BUILDING DAMAGE ASSESSMENT")
         print("="*70)
         print(f"Analysis started: {start_time.strftime('%Y-%m-%d %H:%M:%S UTC')}")
+        print(f"Intermediate saves: {intermediate_dir}")
         print()
     
     # Phase 1: Run all specialist agents
@@ -356,10 +380,22 @@ def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> 
     
     specialist_reports = run_specialist_agents(verbose=verbose)
     
+    # SAVE INTERMEDIATE: Each specialist report
+    for specialty, report in specialist_reports.items():
+        safe_name = specialty.lower().replace(" ", "_").replace("&", "and")
+        report_path = intermediate_dir / f"{safe_name}_report.md"
+        if report.success:
+            report_path.write_text(report.report_content, encoding="utf-8")
+        else:
+            report_path.write_text(f"# {specialty} - FAILED\n\nError: {report.error}", encoding="utf-8")
+    
+    if verbose:
+        print(f"\n✓ Specialist reports saved to {intermediate_dir}")
+    
     # Summary of specialist runs
     successful = sum(1 for r in specialist_reports.values() if r.success)
     if verbose:
-        print(f"\nSpecialist analyses complete: {successful}/{len(specialist_reports)} successful")
+        print(f"Specialist analyses complete: {successful}/{len(specialist_reports)} successful")
     
     # Phase 2: Synthesize with orchestrator
     if verbose:
@@ -367,6 +403,12 @@ def run_full_analysis(verbose: bool = True, output_path: Path | None = None) -> 
         print("-"*40)
     
     final_report = synthesize_final_report(specialist_reports, verbose=verbose)
+    
+    # Ensure final_report is a string
+    if not isinstance(final_report, str):
+        if verbose:
+            print(f"Warning: final_report is {type(final_report)}, converting to string")
+        final_report = str(final_report)
     
     # Calculate total duration
     total_duration = (datetime.now(timezone.utc) - start_time).total_seconds()
